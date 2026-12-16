@@ -40,6 +40,21 @@ class DailyEntriesCard extends StatelessWidget {
     );
   }
 
+  void _toggleTaskState(bool isDone) {
+    final nextState = isDone ? TodoState.todo : TodoState.done;
+    final updated = DailyEntry(
+      uid: entry.uid,
+      type: entry.type,
+      title: entry.title,
+      state: nextState,
+      content: entry.content,
+      date: entry.date,
+      calendarId: entry.calendarId,
+      lastModified: DateTime.now().toUtc(),
+    );
+    onSave.call(updated);
+  }
+
   Future<void> _showEditDialog(BuildContext context) async {
     final updated = await showDialog<DailyEntry>(
       context: context,
@@ -78,10 +93,16 @@ class DailyEntriesCard extends StatelessWidget {
 
   Widget _buildLeadingIcon(bool isTask, bool isDone) {
     if (!isTask) {
-      return const Icon(Icons.notes);
+      return const Padding(
+        padding: EdgeInsets.all(8.0),
+        child: Icon(Icons.notes),
+      );
     }
 
-    return Icon(isDone ? Icons.check_box : Icons.check_box_outline_blank);
+    return IconButton(
+      icon: Icon(isDone ? Icons.check_box : Icons.check_box_outline_blank),
+      onPressed: () => _toggleTaskState(isDone),
+    );
   }
 
   String? _buildSubtitle() {

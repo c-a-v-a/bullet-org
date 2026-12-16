@@ -34,7 +34,7 @@ class CalendarSyncService {
       return false;
     }
 
-    if (entry.date == null) {
+    if (entry.date == null || entry.state == TodoState.done) {
       return deleteTaskEvent(entry);
     }
 
