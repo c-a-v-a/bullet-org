@@ -11,7 +11,7 @@ class AgendaPageController extends ChangeNotifier {
     required this._fallbackYear,
     required this._fallbackMonth,
     AgendaService? agendaService,
-  }) : _agendaService = agendaService ?? AgendaService() {
+  })  : _agendaService = agendaService ?? AgendaService() {
     _store.addListener(_handleStoreChanged);
   }
 
@@ -27,8 +27,23 @@ class AgendaPageController extends ChangeNotifier {
   AgendaScope get selectedScope => _selectedScope;
   bool get isSaving => _isSaving;
   String? get errorMessage => _errorMessage;
+
   List<DailyEntry> get dailyTasks => _agendaService.agendaToday(_store.archive);
-  List<DailyEntry> get weeklyTasks => _agendaService.agendaWeek(_store.archive);
+  List<DailyEntry> get weeklyTasks =>
+      _agendaService.agendaCurrentWeek(_store.archive);
+  List<DailyEntry> get monthlyTasks =>
+      _agendaService.agendaCurrentMonth(_store.archive);
+
+  List<DailyEntry> get tasksForSelectedScope {
+    switch (_selectedScope) {
+      case AgendaScope.daily:
+        return dailyTasks;
+      case AgendaScope.weekly:
+        return weeklyTasks;
+      case AgendaScope.monthly:
+        return monthlyTasks;
+    }
+  }
 
   void selectScope(AgendaScope scope) {
     if (_selectedScope == scope) return;

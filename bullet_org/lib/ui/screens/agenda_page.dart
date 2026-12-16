@@ -75,6 +75,10 @@ class _AgendaPageState extends State<AgendaPage> {
                         value: AgendaScope.weekly,
                         label: Text('Weekly'),
                       ),
+                      ButtonSegment<AgendaScope>(
+                        value: AgendaScope.monthly,
+                        label: Text('Monthly'),
+                      ),
                     ],
                     selected: <AgendaScope>{_controller.selectedScope},
                     onSelectionChanged: (Set<AgendaScope> selection) {
@@ -97,32 +101,24 @@ class _AgendaPageState extends State<AgendaPage> {
       case AgendaScope.daily:
         return _buildDailyAgenda();
       case AgendaScope.weekly:
-        return _buildWeeklyAgenda();
+        return _buildGroupedAgenda(
+          tasks: _controller.weeklyTasks,
+          emptyMessage: 'No tasks scheduled for this week.',
+        );
       case AgendaScope.monthly:
-        return const Center(child: Text('Monthly Agenda View'));
+        return _buildGroupedAgenda(
+          tasks: _controller.monthlyTasks,
+          emptyMessage: 'No tasks scheduled for this month.',
+        );
     }
   }
 
-  Widget _buildDailyAgenda() {
-    final tasks = _controller.dailyTasks;
-
+  Widget _buildGroupedAgenda({
+    required List<DailyEntry> tasks,
+    required String emptyMessage,
+  }) {
     if (tasks.isEmpty) {
-      return const Center(child: Text('No tasks scheduled for today.'));
-    }
-
-    return ListView(
-      padding: const EdgeInsets.all(12),
-      children: [for (final task in tasks) _buildEntryCard(task)],
-    );
-  }
-
-  Widget _buildWeeklyAgenda() {
-    final tasks = _controller.weeklyTasks;
-
-    if (tasks.isEmpty) {
-      return const Center(
-        child: Text('No tasks scheduled for the next 7 days.'),
-      );
+      return Center(child: Text(emptyMessage));
     }
 
     final List<Widget> items = [];
@@ -140,7 +136,23 @@ class _AgendaPageState extends State<AgendaPage> {
       items.add(_buildEntryCard(task));
     }
 
-    return ListView(padding: const EdgeInsets.all(12), children: items);
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: items,
+    );
+  }
+
+  Widget _buildDailyAgenda() {
+    final tasks = _controller.dailyTasks;
+
+    if (tasks.isEmpty) {
+      return const Center(child: Text('No tasks scheduled for today.'));
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [for (final task in tasks) _buildEntryCard(task)],
+    );
   }
 
   Widget _buildEntryCard(DailyEntry task) {

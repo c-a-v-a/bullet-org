@@ -1,10 +1,31 @@
 import 'package:bullet_org/stores/entry_archive_store.dart';
 import 'package:org_parser/org_parser.dart';
 
+enum AgendaPeriod {
+  daily,
+  weekly,
+  monthly,
+}
+
 class AgendaService {
-  List<DailyEntry> agendaToday(EntryArchive archive) {
-    final now = DateTime.now();
-    final startOfToday = _dateOnly(now);
+  List<DailyEntry> agendaForPeriod(
+    EntryArchive archive,
+    AgendaPeriod period, {
+    DateTime? referenceDate,
+  }) {
+    switch (period) {
+      case AgendaPeriod.daily:
+        return agendaToday(archive, now: referenceDate);
+      case AgendaPeriod.weekly:
+        return agendaCurrentWeek(archive, now: referenceDate);
+      case AgendaPeriod.monthly:
+        return agendaCurrentMonth(archive, now: referenceDate);
+    }
+  }
+
+  List<DailyEntry> agendaToday(EntryArchive archive, {DateTime? now}) {
+    final current = now ?? DateTime.now();
+    final startOfToday = _dateOnly(current);
     final endOfToday = startOfToday.add(const Duration(days: 1));
 
     return _collectScheduledTasks(
@@ -14,15 +35,30 @@ class AgendaService {
     );
   }
 
-  List<DailyEntry> agendaWeek(EntryArchive archive) {
-    final now = DateTime.now();
-    final startOfToday = _dateOnly(now);
-    final endOfWindow = startOfToday.add(const Duration(days: 7));
+  List<DailyEntry> agendaCurrentWeek(EntryArchive archive, {DateTime? now}) {
+    final current = now ?? DateTime.now();
+    final startOfToday = _dateOnly(current);
+    final daysFromMonday = current.weekday - DateTime.monday;
+    final startOfWeek = startOfToday.subtract(Duration(days: daysFromMonday));
+    final endOfWeekExclusive = startOfWeek.add(const Duration(days: 7));
 
     return _collectScheduledTasks(
       archive: archive,
-      startInclusive: startOfToday,
-      endExclusive: endOfWindow,
+      startInclusive: startOfWeek,
+      endExclusive: endOfWeekExclusive,
+    );
+  }
+
+  /// Returns tasks scheduled within the current calendar month.
+  List<DailyEntry> agendaCurrentMonth(EntryArchive archive, {DateTime? now}) {
+    final current = now ?? DateTime.now();
+    final startOfMonth = DateTime(current.year, current.month, 1);
+    final startOfNextMonth = DateTime(current.year, current.month + 1, 1);
+
+    return _collectScheduledTasks(
+      archive: archive,
+      startInclusive: startOfMonth,
+      endExclusive: startOfNextMonth,
     );
   }
 
