@@ -1,5 +1,5 @@
 # BulletOrg
-Aplikacja multiplatformowa do synchronizacji zadań, zbudowana na podstawie formatu (Org Mode)[https://orgmode.org/].
+Aplikacja multiplatformowa do synchronizacji zadań, zbudowana na podstawie formatu [Org Mode](https://orgmode.org/).
 Aplikacja pozwala na szybkie trackowanie notatek oraz zadań, synchronizacje ich z naszym własnym serwerem oraz synchronizacje zadań z zadaną datą z google callendar.
 Format plików jest jednym z głównych założeń, ponieważ dużo osób (zwłasza korzystających z programów GNU, w szczególności emacsa), wykorzystuje już ten format do organizacji zadań,
 problemami jednak dla takich użytkowników są problematyczne (lub płatne) aplikacje na platformy mobilne oraz brak synchronizacji.
