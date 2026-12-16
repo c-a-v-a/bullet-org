@@ -23,7 +23,7 @@ class Parser {
   );
   static final RegExp _uidLinePattern = RegExp(
     r'^\s*:UID:\s*(.+?)\s*$',
-    caseSensitive: false
+    caseSensitive: false,
   );
 
   static List<Day> deserialize(String content) {

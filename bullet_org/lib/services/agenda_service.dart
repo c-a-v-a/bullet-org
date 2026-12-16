@@ -1,11 +1,7 @@
 import 'package:bullet_org/stores/entry_archive_store.dart';
 import 'package:org_parser/org_parser.dart';
 
-enum AgendaPeriod {
-  daily,
-  weekly,
-  monthly,
-}
+enum AgendaPeriod { daily, weekly, monthly }
 
 class AgendaService {
   List<DailyEntry> agendaForPeriod(

@@ -27,9 +27,11 @@ void main() {
   test('newer lastModified wins when merging two archives', () {
     final older = DateTime.utc(2026, 12, 16, 10, 0);
     final newer = DateTime.utc(2026, 12, 16, 11, 0);
+    const sharedUid = 'uid-write-tests';
 
     final target = archiveWithEntry(
       entry: DailyEntry(
+        uid: sharedUid,
         type: EntryType.task,
         title: 'Write tests',
         state: TodoState.todo,
@@ -39,6 +41,7 @@ void main() {
 
     final source = archiveWithEntry(
       entry: DailyEntry(
+        uid: sharedUid,
         type: EntryType.task,
         title: 'Write tests',
         state: TodoState.done,
@@ -54,15 +57,18 @@ void main() {
 
     final mergedEntry =
         result.mergedArchive['2026']!['December']!.first.entries.single;
+    expect(mergedEntry.uid, sharedUid);
     expect(mergedEntry.state, TodoState.todo);
     expect(mergedEntry.lastModified, newer);
   });
 
   test('preferSourceOnTie breaks equal lastModified timestamps', () {
     final timestamp = DateTime.utc(2026, 12, 16, 12, 0);
+    const sharedUid = 'uid-meeting-notes';
 
     final target = archiveWithEntry(
       entry: DailyEntry(
+        uid: sharedUid,
         type: EntryType.note,
         title: 'Meeting notes',
         content: 'Server version',
@@ -72,6 +78,7 @@ void main() {
 
     final source = archiveWithEntry(
       entry: DailyEntry(
+        uid: sharedUid,
         type: EntryType.note,
         title: 'Meeting notes',
         content: 'Client version',

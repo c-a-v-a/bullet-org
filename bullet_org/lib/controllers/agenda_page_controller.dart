@@ -11,7 +11,7 @@ class AgendaPageController extends ChangeNotifier {
     required this._fallbackYear,
     required this._fallbackMonth,
     AgendaService? agendaService,
-  })  : _agendaService = agendaService ?? AgendaService() {
+  }) : _agendaService = agendaService ?? AgendaService() {
     _store.addListener(_handleStoreChanged);
   }
 

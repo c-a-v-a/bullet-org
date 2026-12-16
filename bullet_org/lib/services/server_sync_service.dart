@@ -18,8 +18,8 @@ class ServerSyncService extends ChangeNotifier {
   ServerSyncService({
     MonthFileService? monthFileService,
     WebSocketChannel Function(Uri uri)? channelFactory,
-  })  : _monthFileService = monthFileService ?? MonthFileService(),
-        _channelFactory = channelFactory ?? WebSocketChannel.connect;
+  }) : _monthFileService = monthFileService ?? MonthFileService(),
+       _channelFactory = channelFactory ?? WebSocketChannel.connect;
 
   final MonthFileService _monthFileService;
   final WebSocketChannel Function(Uri uri) _channelFactory;
@@ -44,7 +44,7 @@ class ServerSyncService extends ChangeNotifier {
     _store = store;
   }
 
-  String buildEntryKey({required DailyEntry entry,}) {
+  String buildEntryKey({required DailyEntry entry}) {
     return entry.uid;
   }
 
@@ -221,9 +221,8 @@ class ServerSyncService extends ChangeNotifier {
           final month = payload['month'] as String;
           final dayLabel = payload['dayLabel'] as String;
           final entryKey = payload['entryKey'] as String;
-          final deletedAt = DateTime.tryParse(
-                payload['deletedAt'] as String? ?? '',
-              ) ??
+          final deletedAt =
+              DateTime.tryParse(payload['deletedAt'] as String? ?? '') ??
               DateTime.now().toUtc();
           _tombstones[entryKey] = deletedAt;
           await _deleteEntryInStore(
@@ -282,9 +281,9 @@ class ServerSyncService extends ChangeNotifier {
     final daysList = monthsMap.putIfAbsent(month, () => []);
 
     var day = daysList.cast<Day?>().firstWhere(
-          (d) => d?.label == dayLabel,
-          orElse: () => null,
-        );
+      (d) => d?.label == dayLabel,
+      orElse: () => null,
+    );
     if (day == null) {
       day = Day(dayLabel);
       daysList.add(day);
@@ -328,9 +327,7 @@ class ServerSyncService extends ChangeNotifier {
     for (final day in daysList) {
       if (day.label != dayLabel) continue;
       final before = day.entries.length;
-      day.entries.removeWhere(
-        (e) => buildEntryKey(entry: e) == targetKey,
-      );
+      day.entries.removeWhere((e) => buildEntryKey(entry: e) == targetKey);
       if (day.entries.length != before) {
         removedAny = true;
       }
@@ -411,15 +408,15 @@ class ServerSyncService extends ChangeNotifier {
   }
 
   Map<String, dynamic> _entryToJson(DailyEntry entry) => {
-        'type': entry.type.name,
-        'title': entry.title,
-        'state': entry.state?.name,
-        'content': entry.content,
-        'date': entry.date?.toIso8601String(),
-        'calendarId': entry.calendarId,
-        'lastModified': entry.lastModified?.toIso8601String(),
-        'uid': entry.uid,
-      };
+    'type': entry.type.name,
+    'title': entry.title,
+    'state': entry.state?.name,
+    'content': entry.content,
+    'date': entry.date?.toIso8601String(),
+    'calendarId': entry.calendarId,
+    'lastModified': entry.lastModified?.toIso8601String(),
+    'uid': entry.uid,
+  };
 
   DailyEntry _entryFromJson(Map<String, dynamic> json) {
     final typeName = json['type'] as String? ?? 'note';

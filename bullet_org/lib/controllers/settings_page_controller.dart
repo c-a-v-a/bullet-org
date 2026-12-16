@@ -3,10 +3,8 @@ import 'package:bullet_org/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsPageController extends ChangeNotifier {
-  SettingsPageController({
-    SettingsService? settingsService,
-    this._syncService,
-  })  : _settingsService = settingsService ?? SettingsService() {
+  SettingsPageController({SettingsService? settingsService, this._syncService})
+    : _settingsService = settingsService ?? SettingsService() {
     _syncService?.addListener(_handleSyncChanged);
   }
 
@@ -120,10 +118,7 @@ class SettingsPageController extends ChangeNotifier {
 
     try {
       await _settingsService.setSyncServerUrl(trimmed);
-      await service.connectAndInitialSync(
-        serverUrl: trimmed,
-        mode: mode,
-      );
+      await service.connectAndInitialSync(serverUrl: trimmed, mode: mode);
       return true;
     } catch (e) {
       _errorMessage = 'Sync failed: $e';

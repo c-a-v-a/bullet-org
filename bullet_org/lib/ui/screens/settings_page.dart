@@ -4,11 +4,7 @@ import 'package:bullet_org/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({
-    super.key,
-    this.settingsService,
-    this.syncService,
-  });
+  const SettingsPage({super.key, this.settingsService, this.syncService});
 
   final SettingsService? settingsService;
   final ServerSyncService? syncService;
@@ -91,8 +87,8 @@ class _SettingsPageState extends State<SettingsPage> {
         content: Text(
           ok
               ? (mode == InitialSyncMode.pull
-                  ? 'Pulled latest entries from server'
-                  : 'Pushed local entries to server')
+                    ? 'Pulled latest entries from server'
+                    : 'Pushed local entries to server')
               : (_controller.errorMessage ?? 'Sync failed'),
         ),
       ),
@@ -197,25 +193,25 @@ class _SettingsPageState extends State<SettingsPage> {
     final state = _controller.connectionState;
     final (IconData icon, Color color, String label) = switch (state) {
       SyncConnectionState.connected => (
-          Icons.cloud_done,
-          Colors.green,
-          'Connected',
-        ),
+        Icons.cloud_done,
+        Colors.green,
+        'Connected',
+      ),
       SyncConnectionState.connecting => (
-          Icons.sync,
-          Colors.amber,
-          'Connecting...',
-        ),
+        Icons.sync,
+        Colors.amber,
+        'Connecting...',
+      ),
       SyncConnectionState.error => (
-          Icons.error_outline,
-          Theme.of(context).colorScheme.error,
-          'Connection Error',
-        ),
+        Icons.error_outline,
+        Theme.of(context).colorScheme.error,
+        'Connection Error',
+      ),
       SyncConnectionState.disconnected => (
-          Icons.cloud_off,
-          Colors.grey,
-          'Disconnected',
-        ),
+        Icons.cloud_off,
+        Colors.grey,
+        'Disconnected',
+      ),
     };
 
     return Card(

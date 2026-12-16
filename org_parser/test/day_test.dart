@@ -5,8 +5,16 @@ void main() {
   group('Day', () {
     test('stores label and accumulates entries', () {
       final day = Day('2026-12-15');
-      final first = DailyEntry(type: EntryType.note, title: 'Morning log');
-      final second = DailyEntry(type: EntryType.task, title: 'Review PR');
+      final first = DailyEntry(
+        uid: 'uid-morning',
+        type: EntryType.note,
+        title: 'Morning log',
+      );
+      final second = DailyEntry(
+        uid: 'uid-review',
+        type: EntryType.task,
+        title: 'Review PR',
+      );
 
       day.addEntry(first);
       day.addEntry(second);
@@ -20,6 +28,7 @@ void main() {
       final day = Day('2026-12-15')
         ..addEntry(
           DailyEntry(
+            uid: 'uid-first',
             type: EntryType.note,
             title: 'First',
             lastModified: modified,
@@ -27,6 +36,7 @@ void main() {
         )
         ..addEntry(
           DailyEntry(
+            uid: 'uid-second',
             type: EntryType.task,
             title: 'Second',
             state: TodoState.done,
@@ -40,10 +50,12 @@ void main() {
           '* 2026-12-15\n'
           '** Note: First\n'
           ':PROPERTIES:\n'
+          ':UID: uid-first\n'
           ':LAST_MODIFIED: 2026-12-15T20:33:00.000Z\n'
           ':END:\n\n'
           '** DONE: Second\n'
           ':PROPERTIES:\n'
+          ':UID: uid-second\n'
           ':LAST_MODIFIED: 2026-12-15T20:33:00.000Z\n'
           ':END:\n\n',
         ),

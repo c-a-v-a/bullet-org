@@ -136,10 +136,7 @@ class _AgendaPageState extends State<AgendaPage> {
       items.add(_buildEntryCard(task));
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(12),
-      children: items,
-    );
+    return ListView(padding: const EdgeInsets.all(12), children: items);
   }
 
   Widget _buildDailyAgenda() {

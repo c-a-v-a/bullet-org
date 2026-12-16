@@ -9,9 +9,7 @@ class SyncMergeResult {
 }
 
 class SyncEngine {
-  String entryKey({
-    required DailyEntry entry,
-  }) {
+  String entryKey({required DailyEntry entry}) {
     return entry.uid;
   }
 
@@ -156,6 +154,6 @@ class SyncEngine {
     date: e.date,
     calendarId: e.calendarId,
     lastModified: e.lastModified,
-    uid: e.uid
+    uid: e.uid,
   );
 }

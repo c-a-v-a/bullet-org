@@ -10,11 +10,13 @@ void main() {
         final explicitModified = DateTime.utc(2026, 12, 14, 12, 0, 0);
 
         final entryWithoutTimestamp = DailyEntry(
+          uid: 'uid-ship-release',
           type: EntryType.task,
           title: 'Ship release',
           state: TodoState.todo,
         );
         final entryWithTimestamp = DailyEntry(
+          uid: 'uid-release-notes',
           type: EntryType.note,
           title: 'Release notes',
           lastModified: explicitModified,
@@ -37,10 +39,12 @@ void main() {
             '* 15\n'
             '** TODO: Ship release\n'
             ':PROPERTIES:\n'
+            ':UID: uid-ship-release\n'
             ':LAST_MODIFIED: 2026-12-15T20:33:00.000Z\n'
             ':END:\n\n'
             '** Note: Release notes\n'
             ':PROPERTIES:\n'
+            ':UID: uid-release-notes\n'
             ':LAST_MODIFIED: 2026-12-14T12:00:00.000Z\n'
             ':END:\n\n\n',
           ),

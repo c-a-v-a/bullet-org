@@ -94,7 +94,9 @@ class _HomeShellState extends State<HomeShell> {
     }
 
     final serverUrl = await _settingsService.getSyncServerUrl();
-    if (!mounted || serverUrl == null || !SettingsService.isValidWsUrl(serverUrl)) {
+    if (!mounted ||
+        serverUrl == null ||
+        !SettingsService.isValidWsUrl(serverUrl)) {
       return;
     }
 
@@ -111,9 +113,8 @@ class _HomeShellState extends State<HomeShell> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sync failed: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Sync failed: $e')));
     }
   }
 
@@ -185,7 +186,10 @@ class _HomeShellState extends State<HomeShell> {
           ),
           YearSelectorPage(store: _store),
           AgendaPage(store: _store, year: currentYear, month: currentMonth),
-          SettingsPage(settingsService: _settingsService, syncService: _syncService,),
+          SettingsPage(
+            settingsService: _settingsService,
+            syncService: _syncService,
+          ),
         ];
 
         return Scaffold(

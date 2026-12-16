@@ -30,8 +30,8 @@ class EntryArchiveStore extends ChangeNotifier {
   }) : _calendarSyncService = calendarSyncService ?? CalendarSyncService(),
        _monthFileService = monthFileService ?? MonthFileService(),
        _syncService = (syncService) ?? ServerSyncService() {
-          _syncService.attachStore(this);
-        }
+    _syncService.attachStore(this);
+  }
 
   final CalendarSyncService _calendarSyncService;
   final MonthFileService _monthFileService;
@@ -315,7 +315,11 @@ class EntryArchiveStore extends ChangeNotifier {
     _recordSnapshot(entry);
     await saveMonth(year: year, month: month);
 
-    final dayLabel = _findDayLabelForEntry(year: year, month: month, entry: entry);
+    final dayLabel = _findDayLabelForEntry(
+      year: year,
+      month: month,
+      entry: entry,
+    );
     if (dayLabel != null) {
       _syncService.notifyEntryUpserted(
         year: year,

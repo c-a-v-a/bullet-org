@@ -21,10 +21,14 @@ class DailyEntry {
     this.date,
     this.calendarId,
     this.lastModified,
-  }) : uid = (uid != null && uid.trim().isNotEmpty) ? uid.trim() : _generateUid();
+  }) : uid = (uid != null && uid.trim().isNotEmpty)
+           ? uid.trim()
+           : _generateUid();
 
   static String _generateUid() {
-    final micros = DateTime.now().toUtc().microsecondsSinceEpoch.toRadixString(36);
+    final micros = DateTime.now().toUtc().microsecondsSinceEpoch.toRadixString(
+      36,
+    );
     final hash = Object().hashCode.toRadixString(36);
     return '$micros-$hash';
   }
@@ -45,9 +49,7 @@ class DailyEntry {
       parts.add(_formatOrgDate(date!));
     }
 
-    final propertyLines = <String>[
-      ':UID: $uid',
-    ];
+    final propertyLines = <String>[':UID: $uid'];
 
     final trimmedCalendarId = calendarId?.trim();
     if (type == EntryType.task &&
