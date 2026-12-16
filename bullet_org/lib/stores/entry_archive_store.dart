@@ -320,6 +320,7 @@ class EntryArchiveStore extends ChangeNotifier {
       month: month,
       entry: entry,
     );
+
     if (dayLabel != null) {
       _syncService.notifyEntryUpserted(
         year: year,
@@ -328,6 +329,8 @@ class EntryArchiveStore extends ChangeNotifier {
         entry: entry,
       );
     }
+
+    notifyListeners();
   }
 
   Future<bool> deleteEntry({

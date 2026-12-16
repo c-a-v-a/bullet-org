@@ -133,7 +133,9 @@ class ServerSyncService extends ChangeNotifier {
     required String dayLabel,
     required DailyEntry entry,
   }) {
-    if (_isApplyingRemoteChange || !isConnected || _channel == null) return;
+    if (_isApplyingRemoteChange || !isConnected || _channel == null) {
+      return;
+    }
 
     entry.lastModified = DateTime.now().toUtc();
 
@@ -257,11 +259,51 @@ class ServerSyncService extends ChangeNotifier {
         (payload['archive'] as Map<String, dynamic>?) ?? const {};
     final nextArchive = _deserializeArchive(archiveJson);
 
-    store.replaceArchive(nextArchive);
+    final rootDir = await getApplicationDocumentsDirectory();
+    await _syncLocalFilesWithArchive(rootDir: rootDir, archive: nextArchive);
 
-    for (final yearEntry in nextArchive.entries) {
+    store.replaceArchive(nextArchive);
+  }
+
+  Future<void> _syncLocalFilesWithArchive({
+    required Directory rootDir,
+    required EntryArchive archive,
+  }) async {
+    if (!await rootDir.exists()) {
+      await rootDir.create(recursive: true);
+    }
+
+    // Remove stale year directories or month .org files absent from the new archive
+    final yearPattern = RegExp(r'^\d{4}$');
+    final existingEntities = await rootDir.list(followLinks: false).toList();
+    for (final entity in existingEntities) {
+      if (entity is Directory) {
+        final yearName = p.basename(entity.path);
+        if (!yearPattern.hasMatch(yearName)) continue;
+
+        final validMonths = archive[yearName]?.keys.toSet() ?? const <String>{};
+        if (validMonths.isEmpty) {
+          await entity.delete(recursive: true);
+          continue;
+        }
+
+        final files = await entity.list(followLinks: false).toList();
+        for (final file in files) {
+          if (file is File && p.extension(file.path).toLowerCase() == '.org') {
+            final monthName = p.basenameWithoutExtension(file.path);
+            if (!validMonths.contains(monthName)) {
+              await file.delete();
+            }
+          }
+        }
+      }
+    }
+
+    // Write all current archive months to disk
+    for (final yearEntry in archive.entries) {
       for (final monthEntry in yearEntry.value.entries) {
         await _writeMonthOrgFile(
+          rootDir: rootDir,
           year: yearEntry.key,
           month: monthEntry.key,
           days: monthEntry.value,
@@ -309,7 +351,12 @@ class ServerSyncService extends ChangeNotifier {
       day.addEntry(incoming);
     }
 
-    await _writeMonthOrgFile(year: year, month: month, days: daysList);
+    await _writeMonthOrgFile(
+      rootDir: await getApplicationDocumentsDirectory(),
+      year: year,
+      month: month,
+      days: daysList,
+    );
     store.notifyListeners();
   }
 
@@ -334,17 +381,22 @@ class ServerSyncService extends ChangeNotifier {
     }
 
     if (removedAny) {
-      await _writeMonthOrgFile(year: year, month: month, days: daysList);
+      await _writeMonthOrgFile(
+        rootDir: await getApplicationDocumentsDirectory(),
+        year: year,
+        month: month,
+        days: daysList,
+      );
       store.notifyListeners();
     }
   }
 
   Future<void> _writeMonthOrgFile({
+    required Directory rootDir,
     required String year,
     required String month,
     required List<Day> days,
   }) async {
-    final rootDir = await getApplicationDocumentsDirectory();
     final yearDir = Directory(p.join(rootDir.path, year));
     final serialized = Parser.serialize(year, month, days);
     await _monthFileService.writeMonthFileContent(

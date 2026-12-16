@@ -127,8 +127,8 @@ class _HomeShellState extends State<HomeShell> {
           title: const Text('Initial Sync'),
           content: Text(
             'Connected to $serverUrl.\n\n'
-            'Do you want to pull data from the server to update your local archive, '
-            'or push your local changes to the server?',
+            'Pull from Server will overwrite your local archive with the server\'s data. '
+            'Push Local will overwrite the server\'s archive with your local data.',
           ),
           actions: [
             TextButton(

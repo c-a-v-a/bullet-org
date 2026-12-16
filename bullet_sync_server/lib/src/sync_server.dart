@@ -65,29 +65,25 @@ class BulletSyncServer {
         final rawTombstones =
             (envelope.payload['tombstones'] as Map<String, dynamic>?) ??
             const {};
+        final clientTombstones = <String, DateTime>{};
         for (final entry in rawTombstones.entries) {
           final parsed = DateTime.tryParse(entry.value.toString());
           if (parsed != null) {
-            final existing = _tombstones[entry.key];
-            if (existing == null || parsed.isAfter(existing)) {
-              _tombstones[entry.key] = parsed;
-            }
+            clientTombstones[entry.key] = parsed;
           }
         }
 
-        final result = _engine.mergeArchives(
-          targetArchive: _archive,
-          sourceArchive: clientArchive,
-          tombstones: _tombstones,
-          preferSourceOnTie: mode == InitialSyncMode.push,
-        );
-
-        _archive = result.mergedArchive;
-        _tombstones
-          ..clear()
-          ..addAll(result.tombstones);
-
-        await storage.saveArchive(_archive);
+        if (mode == InitialSyncMode.push) {
+          // Destructive push: client archive overwrites server archive
+          _archive = _cloneArchive(clientArchive);
+          _tombstones
+            ..clear()
+            ..addAll(clientTombstones);
+          await storage.saveArchive(_archive);
+        } else {
+          // Destructive pull: server archive is authoritative for the pulling client
+          await storage.saveArchive(_archive);
+        }
 
         final response = SyncEnvelope(
           type: 'initial_sync_complete',
@@ -101,19 +97,20 @@ class BulletSyncServer {
         );
         sender.sink.add(response.toJsonString());
 
-        // Broadcast updated state to other connected instances
-        _broadcast(
-          SyncEnvelope(
-            type: 'archive_state',
-            payload: {
-              'archive': serializeArchive(_archive),
-              'tombstones': _tombstones.map(
-                (k, v) => MapEntry(k, v.toIso8601String()),
-              ),
-            },
-          ),
-          exclude: sender,
-        );
+        if (mode == InitialSyncMode.push) {
+          _broadcast(
+            SyncEnvelope(
+              type: 'archive_state',
+              payload: {
+                'archive': serializeArchive(_archive),
+                'tombstones': _tombstones.map(
+                  (k, v) => MapEntry(k, v.toIso8601String()),
+                ),
+              },
+            ),
+            exclude: sender,
+          );
+        }
         break;
 
       case 'entry_upsert':
@@ -203,4 +200,33 @@ class BulletSyncServer {
       client.sink.add(encoded);
     }
   }
+
+  EntryArchive _cloneArchive(EntryArchive source) {
+    final copy = <String, Map<String, List<Day>>>{};
+    for (final yearEntry in source.entries) {
+      final monthCopy = <String, List<Day>>{};
+      for (final monthEntry in yearEntry.value.entries) {
+        monthCopy[monthEntry.key] = monthEntry.value.map((day) {
+          final d = Day(day.label);
+          for (final e in day.entries) {
+            d.addEntry(_cloneEntry(e));
+          }
+          return d;
+        }).toList();
+      }
+      copy[yearEntry.key] = monthCopy;
+    }
+    return copy;
+  }
+
+  DailyEntry _cloneEntry(DailyEntry e) => DailyEntry(
+    type: e.type,
+    title: e.title,
+    state: e.state,
+    content: e.content,
+    date: e.date,
+    calendarId: e.calendarId,
+    lastModified: e.lastModified,
+    uid: e.uid,
+  );
 }
