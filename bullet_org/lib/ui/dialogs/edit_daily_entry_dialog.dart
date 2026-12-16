@@ -20,7 +20,9 @@ class _EditDailyEntryDialogState extends State<EditDailyEntryDialog> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.entry.title);
-    _contentController = TextEditingController(text: widget.entry.content ?? '');
+    _contentController = TextEditingController(
+      text: widget.entry.content ?? '',
+    );
     _selectedState = widget.entry.state ?? TodoState.todo;
     _selectedDate = widget.entry.date;
   }
@@ -125,14 +127,8 @@ class _EditDailyEntryDialogState extends State<EditDailyEntryDialog> {
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: TodoState.todo,
-                    child: Text('TODO'),
-                  ),
-                  DropdownMenuItem(
-                    value: TodoState.done,
-                    child: Text('DONE'),
-                  ),
+                  DropdownMenuItem(value: TodoState.todo, child: Text('TODO')),
+                  DropdownMenuItem(value: TodoState.done, child: Text('DONE')),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -190,10 +186,7 @@ class _EditDailyEntryDialogState extends State<EditDailyEntryDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          onPressed: _save,
-          child: const Text('Save'),
-        ),
+        FilledButton(onPressed: _save, child: const Text('Save')),
       ],
     );
   }

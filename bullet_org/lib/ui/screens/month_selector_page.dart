@@ -1,13 +1,10 @@
 import 'package:bullet_org/stores/entry_archive_store.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'day_selector_page.dart';
 
 class MonthSelectorPage extends StatelessWidget {
-  const MonthSelectorPage({
-    super.key,
-    required this.year,
-    required this.store,
-  });
+  const MonthSelectorPage({super.key, required this.year, required this.store});
 
   final String year;
   final EntryArchiveStore store;

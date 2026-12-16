@@ -11,7 +11,7 @@ class AgendaPageController extends ChangeNotifier {
     required this._fallbackYear,
     required this._fallbackMonth,
     AgendaService? agendaService,
-  })  : _agendaService = agendaService ?? AgendaService() {
+  }) : _agendaService = agendaService ?? AgendaService() {
     _store.addListener(_handleStoreChanged);
   }
 
@@ -27,19 +27,21 @@ class AgendaPageController extends ChangeNotifier {
   AgendaScope get selectedScope => _selectedScope;
   bool get isSaving => _isSaving;
   String? get errorMessage => _errorMessage;
-
   List<DailyEntry> get dailyTasks => _agendaService.agendaToday(_store.archive);
   List<DailyEntry> get weeklyTasks => _agendaService.agendaWeek(_store.archive);
 
   void selectScope(AgendaScope scope) {
     if (_selectedScope == scope) return;
+
     _selectedScope = scope;
+
     notifyListeners();
   }
 
   Future<void> saveEntry(DailyEntry target, DailyEntry updated) async {
     _isSaving = true;
     _errorMessage = null;
+
     notifyListeners();
 
     target.title = updated.title;
@@ -47,7 +49,8 @@ class AgendaPageController extends ChangeNotifier {
     target.date = updated.date;
     target.content = updated.content;
 
-    final location = _findArchiveLocationForEntry(target) ??
+    final location =
+        _findArchiveLocationForEntry(target) ??
         (year: _fallbackYear, month: _fallbackMonth);
 
     try {
@@ -58,6 +61,7 @@ class AgendaPageController extends ChangeNotifier {
       );
     } catch (e) {
       _errorMessage = 'Failed to update task: $e';
+
       rethrow;
     } finally {
       _isSaving = false;
@@ -65,7 +69,9 @@ class AgendaPageController extends ChangeNotifier {
     }
   }
 
-  ({String year, String month})? _findArchiveLocationForEntry(DailyEntry target) {
+  ({String year, String month})? _findArchiveLocationForEntry(
+    DailyEntry target,
+  ) {
     for (final yearEntry in _store.archive.entries) {
       for (final monthEntry in yearEntry.value.entries) {
         for (final day in monthEntry.value) {
@@ -85,6 +91,7 @@ class AgendaPageController extends ChangeNotifier {
   @override
   void dispose() {
     _store.removeListener(_handleStoreChanged);
+
     super.dispose();
   }
 }

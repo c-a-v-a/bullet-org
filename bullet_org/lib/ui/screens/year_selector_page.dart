@@ -4,10 +4,7 @@ import 'package:bullet_org/ui/screens/month_selector_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 class YearSelectorPage extends StatefulWidget {
-  const YearSelectorPage({
-    super.key,
-    required this.store,
-  });
+  const YearSelectorPage({super.key, required this.store});
 
   final EntryArchiveStore store;
 
@@ -84,10 +81,8 @@ class _YearSelectorPageState extends State<YearSelectorPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => MonthSelectorPage(
-                    year: year,
-                    store: widget.store,
-                  ),
+                  builder: (_) =>
+                      MonthSelectorPage(year: year, store: widget.store),
                 ),
               );
             },

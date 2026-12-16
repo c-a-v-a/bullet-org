@@ -32,11 +32,7 @@ class DailyEntriesCard extends StatelessWidget {
           ),
         ),
         subtitle: subtitleText != null
-            ? Text(
-                subtitleText,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              )
+            ? Text(subtitleText, maxLines: 3, overflow: TextOverflow.ellipsis)
             : null,
         onTap: () => _showEditDialog(context),
         onLongPress: onDelete != null ? () => _showDeleteDialog(context) : null,
@@ -85,9 +81,7 @@ class DailyEntriesCard extends StatelessWidget {
       return const Icon(Icons.notes);
     }
 
-    return Icon(
-      isDone ? Icons.check_box : Icons.check_box_outline_blank,
-    );
+    return Icon(isDone ? Icons.check_box : Icons.check_box_outline_blank);
   }
 
   String? _buildSubtitle() {

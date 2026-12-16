@@ -106,15 +106,13 @@ class CalendarSyncService {
   cal.Event _buildEvent(String title, DateTime date) {
     final times = _buildEventTimes(date);
 
-    return cal.Event(
-      summary: title.trim(),
-      start: times.start,
-      end: times.end,
-    );
+    return cal.Event(summary: title.trim(), start: times.start, end: times.end);
   }
 
   // Parse time and duration for google calendar
-  ({cal.EventDateTime start, cal.EventDateTime end}) _buildEventTimes(DateTime date) {
+  ({cal.EventDateTime start, cal.EventDateTime end}) _buildEventTimes(
+    DateTime date,
+  ) {
     final hasTime = date.hour != 0 || date.minute != 0 || date.second != 0;
 
     if (!hasTime) {

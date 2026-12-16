@@ -5,10 +5,14 @@ class Parser {
   static final RegExp _dateLinePattern = RegExp(
     r'^\s*<(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2}))?\s+[A-Za-z]{3}>\s*$',
   );
-  static final RegExp _propertiesStartPattern =
-      RegExp(r'^\s*:PROPERTIES:\s*$', caseSensitive: false);
-  static final RegExp _propertiesEndPattern =
-      RegExp(r'^\s*:END:\s*$', caseSensitive: false);
+  static final RegExp _propertiesStartPattern = RegExp(
+    r'^\s*:PROPERTIES:\s*$',
+    caseSensitive: false,
+  );
+  static final RegExp _propertiesEndPattern = RegExp(
+    r'^\s*:END:\s*$',
+    caseSensitive: false,
+  );
   static final RegExp _calendarIdLinePattern = RegExp(
     r'^\s*:CALENDAR_ID:\s*(.+?)\s*$',
     caseSensitive: false,
@@ -37,8 +41,9 @@ class Parser {
           contentLines.removeLast();
         }
 
-        currentEntry!.content =
-            contentLines.isEmpty ? null : contentLines.join('\n');
+        currentEntry!.content = contentLines.isEmpty
+            ? null
+            : contentLines.join('\n');
         currentDay!.addEntry(currentEntry!);
 
         currentEntry = null;
@@ -124,20 +129,14 @@ class Parser {
   static DailyEntry _parseEntryHeader(String header) {
     final colonIndex = header.indexOf(':');
     if (colonIndex == -1) {
-      return DailyEntry(
-        type: EntryType.note,
-        title: header.trim(),
-      );
+      return DailyEntry(type: EntryType.note, title: header.trim());
     }
 
     final prefix = header.substring(0, colonIndex).trim().toLowerCase();
     final title = header.substring(colonIndex + 1).trim();
 
     if (prefix == 'note') {
-      return DailyEntry(
-        type: EntryType.note,
-        title: title,
-      );
+      return DailyEntry(type: EntryType.note, title: title);
     }
 
     if (prefix == 'todo') {
@@ -156,10 +155,7 @@ class Parser {
       );
     }
 
-    return DailyEntry(
-      type: EntryType.note,
-      title: header.trim(),
-    );
+    return DailyEntry(type: EntryType.note, title: header.trim());
   }
 
   static DateTime? _parseDateMatch(RegExpMatch match) {

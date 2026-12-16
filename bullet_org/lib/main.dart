@@ -44,9 +44,9 @@ class _HomeShellState extends State<HomeShell> {
 
   final GoogleAuthService _googleAuth = GoogleAuthService();
   final MonthFileService _monthFileService = MonthFileService();
-  
+
   http.Client? _googleAuthClient;
-  
+
   int _currentIndex = 0;
   bool _isInitializing = true;
 
@@ -101,11 +101,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     if (_isInitializing) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return ListenableBuilder(
@@ -125,19 +121,12 @@ class _HomeShellState extends State<HomeShell> {
             month: currentMonth,
           ),
           YearSelectorPage(store: _store),
-          AgendaPage(
-            store: _store,
-            year: currentYear,
-            month: currentMonth,
-          ),
+          AgendaPage(store: _store, year: currentYear, month: currentMonth),
           const SettingsPage(),
         ];
 
         return Scaffold(
-          body: IndexedStack(
-            index: _currentIndex,
-            children: tabs,
-          ),
+          body: IndexedStack(index: _currentIndex, children: tabs),
           bottomNavigationBar: NavigationBar(
             selectedIndex: _currentIndex,
             onDestinationSelected: (int index) {

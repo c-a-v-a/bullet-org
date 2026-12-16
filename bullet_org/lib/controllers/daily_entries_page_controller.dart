@@ -49,11 +49,8 @@ class DailyEntriesPageController extends ChangeNotifier {
     target.content = updated.content;
 
     return _runMutation(
-      action: () => _store.updateEntry(
-        year: _year,
-        month: _month,
-        entry: target,
-      ),
+      action: () =>
+          _store.updateEntry(year: _year, month: _month, entry: target),
       failurePrefix: 'Failed to update entry',
     );
   }

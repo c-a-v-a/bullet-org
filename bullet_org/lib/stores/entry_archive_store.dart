@@ -25,8 +25,8 @@ class EntryArchiveStore extends ChangeNotifier {
   EntryArchiveStore({
     CalendarSyncService? calendarSyncService,
     MonthFileService? monthFileService,
-  })  : _calendarSyncService = calendarSyncService ?? CalendarSyncService(),
-        _monthFileService = monthFileService ?? MonthFileService();
+  }) : _calendarSyncService = calendarSyncService ?? CalendarSyncService(),
+       _monthFileService = monthFileService ?? MonthFileService();
 
   final CalendarSyncService _calendarSyncService;
   final MonthFileService _monthFileService;
@@ -202,7 +202,9 @@ class EntryArchiveStore extends ChangeNotifier {
           }
         }
 
-        final sortedMonths = _monthFileService.sortMonthsChronologically(monthSet);
+        final sortedMonths = _monthFileService.sortMonthsChronologically(
+          monthSet,
+        );
         final monthsMap = <String, List<Day>>{};
 
         for (final month in sortedMonths) {
@@ -232,10 +234,7 @@ class EntryArchiveStore extends ChangeNotifier {
     }
   }
 
-  Future<void> saveMonth({
-    required String year,
-    required String month,
-  }) async {
+  Future<void> saveMonth({required String year, required String month}) async {
     final days = daysForMonth(year, month);
     final serialized = Parser.serialize(year, month, days);
 
@@ -287,7 +286,9 @@ class EntryArchiveStore extends ChangeNotifier {
   }) async {
     final snap = _entrySnapshots[identityHashCode(entry)];
     final titleChanged = snap == null ? true : snap.title != entry.title;
-    final dateChanged = snap == null ? true : !_datesEqual(snap.date, entry.date);
+    final dateChanged = snap == null
+        ? true
+        : !_datesEqual(snap.date, entry.date);
 
     if (entry.type == EntryType.task) {
       await _calendarSyncService.syncTask(

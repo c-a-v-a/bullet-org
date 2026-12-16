@@ -1,7 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsService {
-  SettingsService({SharedPreferencesAsync? prefs}) : _prefs = prefs ?? SharedPreferencesAsync();
+  SettingsService({SharedPreferencesAsync? prefs})
+    : _prefs = prefs ?? SharedPreferencesAsync();
 
   static const String _syncServerUrlKey = 'sync_server_url';
 

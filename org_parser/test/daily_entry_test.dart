@@ -3,26 +3,29 @@ import 'package:test/test.dart';
 
 void main() {
   group('DailyEntry', () {
-    test('formats a basic note with auto-generated LAST_MODIFIED when null', () {
-      final fixedNow = DateTime.utc(2026, 12, 15, 20, 33, 0);
-      final entry = DailyEntry(
-        type: EntryType.note,
-        title: 'Architecture thoughts',
-      );
+    test(
+      'formats a basic note with auto-generated LAST_MODIFIED when null',
+      () {
+        final fixedNow = DateTime.utc(2026, 12, 15, 20, 33, 0);
+        final entry = DailyEntry(
+          type: EntryType.note,
+          title: 'Architecture thoughts',
+        );
 
-      final formatted = entry.toOrgString(now: () => fixedNow);
+        final formatted = entry.toOrgString(now: () => fixedNow);
 
-      expect(entry.lastModified, equals(fixedNow));
-      expect(
-        formatted,
-        equals(
-          '** Note: Architecture thoughts\n'
-          ':PROPERTIES:\n'
-          ':LAST_MODIFIED: 2026-12-15T20:33:00.000Z\n'
-          ':END:\n',
-        ),
-      );
-    });
+        expect(entry.lastModified, equals(fixedNow));
+        expect(
+          formatted,
+          equals(
+            '** Note: Architecture thoughts\n'
+            ':PROPERTIES:\n'
+            ':LAST_MODIFIED: 2026-12-15T20:33:00.000Z\n'
+            ':END:\n',
+          ),
+        );
+      },
+    );
 
     test('formats a task defaulting null state to TODO', () {
       final modified = DateTime.utc(2026, 12, 15, 10, 0, 0);
@@ -109,31 +112,34 @@ void main() {
       );
     });
 
-    test('includes PROPERTIES drawer with trimmed CALENDAR_ID and LAST_MODIFIED', () {
-      final modified = DateTime.utc(2026, 12, 16, 12, 0, 0);
-      final entry = DailyEntry(
-        type: EntryType.task,
-        title: 'Team sync',
-        state: TodoState.todo,
-        date: DateTime(2026, 12, 16, 14, 30),
-        calendarId: '  cal-work-123  ',
-        lastModified: modified,
-        content: 'Prepare sprint notes.',
-      );
+    test(
+      'includes PROPERTIES drawer with trimmed CALENDAR_ID and LAST_MODIFIED',
+      () {
+        final modified = DateTime.utc(2026, 12, 16, 12, 0, 0);
+        final entry = DailyEntry(
+          type: EntryType.task,
+          title: 'Team sync',
+          state: TodoState.todo,
+          date: DateTime(2026, 12, 16, 14, 30),
+          calendarId: '  cal-work-123  ',
+          lastModified: modified,
+          content: 'Prepare sprint notes.',
+        );
 
-      expect(
-        entry.toString(),
-        equals(
-          '** TODO: Team sync\n'
-          '<2026-12-16 14:30 Wed>\n'
-          ':PROPERTIES:\n'
-          ':CALENDAR_ID: cal-work-123\n'
-          ':LAST_MODIFIED: 2026-12-16T12:00:00.000Z\n'
-          ':END:\n'
-          'Prepare sprint notes.\n',
-        ),
-      );
-    });
+        expect(
+          entry.toString(),
+          equals(
+            '** TODO: Team sync\n'
+            '<2026-12-16 14:30 Wed>\n'
+            ':PROPERTIES:\n'
+            ':CALENDAR_ID: cal-work-123\n'
+            ':LAST_MODIFIED: 2026-12-16T12:00:00.000Z\n'
+            ':END:\n'
+            'Prepare sprint notes.\n',
+          ),
+        );
+      },
+    );
 
     test('omits CALENDAR_ID drawer when blank or when entry is a note while keeping LAST_MODIFIED', () {
       final modified = DateTime.utc(2026, 12, 15, 18, 45, 0);

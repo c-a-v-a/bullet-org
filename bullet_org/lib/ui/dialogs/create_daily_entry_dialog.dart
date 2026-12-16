@@ -97,16 +97,16 @@ class _CreateDailyEntryDialogState extends State<CreateDailyEntryDialog> {
 
     final DailyEntry newEntry = switch (_selectedType) {
       EntryType.note => _entryService.createNote(
-          title: trimmedTitle,
-          content: _contentController.text,
-          date: _selectedDate,
-        ),
+        title: trimmedTitle,
+        content: _contentController.text,
+        date: _selectedDate,
+      ),
       EntryType.task => _entryService.createTask(
-          title: trimmedTitle,
-          state: _selectedState,
-          content: _contentController.text,
-          date: _selectedDate,
-        ),
+        title: trimmedTitle,
+        state: _selectedState,
+        content: _contentController.text,
+        date: _selectedDate,
+      ),
     };
 
     Navigator.of(context).pop(newEntry);
@@ -162,14 +162,8 @@ class _CreateDailyEntryDialogState extends State<CreateDailyEntryDialog> {
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: TodoState.todo,
-                    child: Text('TODO'),
-                  ),
-                  DropdownMenuItem(
-                    value: TodoState.done,
-                    child: Text('DONE'),
-                  ),
+                  DropdownMenuItem(value: TodoState.todo, child: Text('TODO')),
+                  DropdownMenuItem(value: TodoState.done, child: Text('DONE')),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -227,10 +221,7 @@ class _CreateDailyEntryDialogState extends State<CreateDailyEntryDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          onPressed: _create,
-          child: const Text('Add'),
-        ),
+        FilledButton(onPressed: _create, child: const Text('Add')),
       ],
     );
   }

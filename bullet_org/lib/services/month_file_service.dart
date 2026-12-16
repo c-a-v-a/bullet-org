@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 class MonthFileService {
-    static const List<String> _orderedMonths = [
+  static const List<String> _orderedMonths = [
     'January',
     'February',
     'March',
@@ -28,7 +28,8 @@ class MonthFileService {
   ];
 
   String monthNameForNumber(int monthNumber) => _orderedMonths[monthNumber - 1];
-  String weekdayNameForNumber(int weekdayNumber) => _orderedWeekdays[weekdayNumber - 1];
+  String weekdayNameForNumber(int weekdayNumber) =>
+      _orderedWeekdays[weekdayNumber - 1];
 
   String? normalizeMonthName(String rawName) {
     final lower = rawName.trim().toLowerCase();

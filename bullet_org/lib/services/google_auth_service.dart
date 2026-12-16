@@ -17,13 +17,16 @@ class GoogleAuthService {
     String? desktopClientId,
     String? desktopClientSecret,
     http.Client? baseHttpClient,
-  })  : _serverClientId = serverClientId ??
-            const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID'),
-        _desktopClientId = desktopClientId ??
-            const String.fromEnvironment('GOOGLE_DESKTOP_CLIENT_ID'),
-        _desktopClientSecret = desktopClientSecret ??
-            const String.fromEnvironment('GOOGLE_DESKTOP_CLIENT_SECRET'),
-        _baseHttpClient = baseHttpClient ?? http.Client();
+  }) : _serverClientId =
+           serverClientId ??
+           const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID'),
+       _desktopClientId =
+           desktopClientId ??
+           const String.fromEnvironment('GOOGLE_DESKTOP_CLIENT_ID'),
+       _desktopClientSecret =
+           desktopClientSecret ??
+           const String.fromEnvironment('GOOGLE_DESKTOP_CLIENT_SECRET'),
+       _baseHttpClient = baseHttpClient ?? http.Client();
 
   final List<String> scopes;
   final String _serverClientId;
@@ -70,7 +73,9 @@ class GoogleAuthService {
     final trimmedServerClientId = _serverClientId.trim();
 
     await GoogleSignIn.instance.initialize(
-      serverClientId: trimmedServerClientId.isEmpty ? null : trimmedServerClientId,
+      serverClientId: trimmedServerClientId.isEmpty
+          ? null
+          : trimmedServerClientId,
     );
 
     _androidInitialized = true;
@@ -79,10 +84,13 @@ class GoogleAuthService {
   Future<http.Client?> _restoreAndroidClient() async {
     await _ensureAndroidInitialized();
 
-    final GoogleSignInAccount? account = await GoogleSignIn.instance.attemptLightweightAuthentication();
+    final GoogleSignInAccount? account = await GoogleSignIn.instance
+        .attemptLightweightAuthentication();
     if (account == null) return null;
 
-    final GoogleSignInClientAuthorization? auth = await account.authorizationClient.authorizationForScopes(scopes);
+    final GoogleSignInClientAuthorization? auth = await account
+        .authorizationClient
+        .authorizationForScopes(scopes);
     if (auth == null) return null;
 
     return auth.authClient(scopes: scopes);
@@ -91,9 +99,8 @@ class GoogleAuthService {
   Future<http.Client?> _signInAndroid() async {
     await _ensureAndroidInitialized();
 
-    final GoogleSignInAccount account = await GoogleSignIn.instance.authenticate(
-      scopeHint: scopes,
-    );
+    final GoogleSignInAccount account = await GoogleSignIn.instance
+        .authenticate(scopeHint: scopes);
 
     final GoogleSignInClientAuthorization auth =
         await account.authorizationClient.authorizationForScopes(scopes) ??
@@ -190,11 +197,7 @@ class GoogleAuthService {
 
     await _saveLinuxCredentials(credentials);
 
-    final client = autoRefreshingClient(
-      clientId,
-      credentials,
-      _baseHttpClient,
-    );
+    final client = autoRefreshingClient(clientId, credentials, _baseHttpClient);
     client.credentialUpdates.listen((updated) {
       _saveLinuxCredentials(updated);
     });

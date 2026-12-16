@@ -2,9 +2,8 @@ import 'package:bullet_org/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsPageController extends ChangeNotifier {
-  SettingsPageController({
-    SettingsService? settingsService,
-  }) : _settingsService = settingsService ?? SettingsService();
+  SettingsPageController({SettingsService? settingsService})
+    : _settingsService = settingsService ?? SettingsService();
 
   final SettingsService _settingsService;
 

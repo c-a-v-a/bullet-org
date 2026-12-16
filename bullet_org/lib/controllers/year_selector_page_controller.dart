@@ -2,7 +2,7 @@ import 'package:bullet_org/stores/entry_archive_store.dart';
 import 'package:material_ui/material_ui.dart';
 
 class YearSelectorPageController extends ChangeNotifier {
-  YearSelectorPageController({ required this._store, }) {
+  YearSelectorPageController({required this._store}) {
     _store.addListener(_handleStoreChanged);
   }
 

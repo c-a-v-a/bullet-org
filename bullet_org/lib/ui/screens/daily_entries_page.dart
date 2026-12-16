@@ -105,9 +105,7 @@ class _DailyEntriesPageState extends State<DailyEntriesPage> {
           appBar: AppBar(
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(_controller.title),
-              ],
+              children: [Text(_controller.title)],
             ),
           ),
           floatingActionButton: _controller.canAddEntry
@@ -118,9 +116,7 @@ class _DailyEntriesPageState extends State<DailyEntriesPage> {
                 )
               : null,
           body: entries.isEmpty
-              ? const Center(
-                  child: Text('No entries for this day yet.'),
-                )
+              ? const Center(child: Text('No entries for this day yet.'))
               : ListView.builder(
                   padding: const EdgeInsets.all(12),
                   itemCount: entries.length,
@@ -129,7 +125,10 @@ class _DailyEntriesPageState extends State<DailyEntriesPage> {
                     return DailyEntriesCard(
                       entry: entry,
                       onSave: (updated) async {
-                        final saved = await _controller.saveEntry(entry, updated);
+                        final saved = await _controller.saveEntry(
+                          entry,
+                          updated,
+                        );
                         if (!saved) {
                           _showErrorSnackBar('Failed to update entry.');
                         }

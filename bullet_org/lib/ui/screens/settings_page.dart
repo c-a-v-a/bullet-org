@@ -3,10 +3,7 @@ import 'package:bullet_org/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({
-    super.key,
-    this.settingsService,
-  });
+  const SettingsPage({super.key, this.settingsService});
 
   final SettingsService? settingsService;
 
@@ -82,10 +79,7 @@ class _SettingsPageState extends State<SettingsPage> {
       listenable: _controller,
       builder: (context, _) {
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Settings'),
-            centerTitle: true,
-          ),
+          appBar: AppBar(title: const Text('Settings'), centerTitle: true),
           body: _controller.isLoading
               ? const Center(child: CircularProgressIndicator())
               : Form(
@@ -95,9 +89,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     children: [
                       Text(
                         'Synchronization',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -113,8 +106,9 @@ class _SettingsPageState extends State<SettingsPage> {
                               ? IconButton(
                                   icon: const Icon(Icons.clear),
                                   tooltip: 'Clear URL',
-                                  onPressed:
-                                      _controller.isSaving ? null : _handleClear,
+                                  onPressed: _controller.isSaving
+                                      ? null
+                                      : _handleClear,
                                 )
                               : null,
                         ),

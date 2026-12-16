@@ -25,9 +25,7 @@ class DaySelectorPage extends StatelessWidget {
           final List<Day> days = store.daysForMonth(year, month);
 
           if (days.isEmpty) {
-            return Center(
-              child: Text('No days found for $month $year'),
-            );
+            return Center(child: Text('No days found for $month $year'));
           }
 
           return ListView.builder(

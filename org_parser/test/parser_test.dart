@@ -3,50 +3,50 @@ import 'package:test/test.dart';
 
 void main() {
   group('Parser', () {
-    test('serializes year, month, and days and creates LAST_MODIFIED if null', () {
-      final generatedAt = DateTime.utc(2026, 12, 15, 20, 33, 0);
-      final explicitModified = DateTime.utc(2026, 12, 14, 12, 0, 0);
+    test(
+      'serializes year, month, and days and creates LAST_MODIFIED if null',
+      () {
+        final generatedAt = DateTime.utc(2026, 12, 15, 20, 33, 0);
+        final explicitModified = DateTime.utc(2026, 12, 14, 12, 0, 0);
 
-      final entryWithoutTimestamp = DailyEntry(
-        type: EntryType.task,
-        title: 'Ship release',
-        state: TodoState.todo,
-      );
-      final entryWithTimestamp = DailyEntry(
-        type: EntryType.note,
-        title: 'Release notes',
-        lastModified: explicitModified,
-      );
+        final entryWithoutTimestamp = DailyEntry(
+          type: EntryType.task,
+          title: 'Ship release',
+          state: TodoState.todo,
+        );
+        final entryWithTimestamp = DailyEntry(
+          type: EntryType.note,
+          title: 'Release notes',
+          lastModified: explicitModified,
+        );
 
-      final day = Day('15')
-        ..addEntry(entryWithoutTimestamp)
-        ..addEntry(entryWithTimestamp);
+        final day = Day('15')
+          ..addEntry(entryWithoutTimestamp)
+          ..addEntry(entryWithTimestamp);
 
-      final output = Parser.serialize(
-        '2026',
-        'December',
-        [day],
-        now: () => generatedAt,
-      );
+        final output = Parser.serialize('2026', 'December', [
+          day,
+        ], now: () => generatedAt);
 
-      expect(entryWithoutTimestamp.lastModified, equals(generatedAt));
-      expect(entryWithTimestamp.lastModified, equals(explicitModified));
-      expect(
-        output,
-        equals(
-          '#+TITLE: December, 2026\n\n'
-          '* 15\n'
-          '** TODO: Ship release\n'
-          ':PROPERTIES:\n'
-          ':LAST_MODIFIED: 2026-12-15T20:33:00.000Z\n'
-          ':END:\n\n'
-          '** Note: Release notes\n'
-          ':PROPERTIES:\n'
-          ':LAST_MODIFIED: 2026-12-14T12:00:00.000Z\n'
-          ':END:\n\n\n',
-        ),
-      );
-    });
+        expect(entryWithoutTimestamp.lastModified, equals(generatedAt));
+        expect(entryWithTimestamp.lastModified, equals(explicitModified));
+        expect(
+          output,
+          equals(
+            '#+TITLE: December, 2026\n\n'
+            '* 15\n'
+            '** TODO: Ship release\n'
+            ':PROPERTIES:\n'
+            ':LAST_MODIFIED: 2026-12-15T20:33:00.000Z\n'
+            ':END:\n\n'
+            '** Note: Release notes\n'
+            ':PROPERTIES:\n'
+            ':LAST_MODIFIED: 2026-12-14T12:00:00.000Z\n'
+            ':END:\n\n\n',
+          ),
+        );
+      },
+    );
 
     test('deserializes days, entry types, dates, properties, and content', () {
       const input = '''#+TITLE: December, 2026
@@ -89,7 +89,10 @@ Pack charger and adapter.
       expect(task.date, equals(DateTime(2026, 12, 15, 8, 15)));
       expect(task.calendarId, equals('personal-cal'));
       expect(task.lastModified, equals(DateTime.utc(2026, 12, 15, 7, 30, 0)));
-      expect(task.content, equals('Check baggage rules.\nConfirm seat selection.'));
+      expect(
+        task.content,
+        equals('Check baggage rules.\nConfirm seat selection.'),
+      );
 
       final doneTask = day.entries[1];
       expect(doneTask.type, equals(EntryType.task));
@@ -97,7 +100,10 @@ Pack charger and adapter.
       expect(doneTask.title, equals('Renew passport'));
       expect(doneTask.date, equals(DateTime(2026, 12, 10, 0, 0)));
       expect(doneTask.calendarId, isNull);
-      expect(doneTask.lastModified, equals(DateTime.utc(2026, 12, 10, 16, 45, 0)));
+      expect(
+        doneTask.lastModified,
+        equals(DateTime.utc(2026, 12, 10, 16, 45, 0)),
+      );
       expect(doneTask.content, isNull);
 
       final note = day.entries[2];
@@ -148,19 +154,22 @@ Pack charger and adapter.
       expect(entries[1].title, equals('UNKNOWN: Something custom'));
     });
 
-    test('does not parse a date line after body content has already started', () {
-      const input = '''* 2026-12-15
+    test(
+      'does not parse a date line after body content has already started',
+      () {
+        const input = '''* 2026-12-15
 ** Note: Meeting summary
 Discussed timeline:
 <2026-12-20 Sun>
 ''';
 
-      final days = Parser.deserialize(input);
-      final entry = days.first.entries.first;
+        final days = Parser.deserialize(input);
+        final entry = days.first.entries.first;
 
-      expect(entry.date, isNull);
-      expect(entry.content, equals('Discussed timeline:\n<2026-12-20 Sun>'));
-    });
+        expect(entry.date, isNull);
+        expect(entry.content, equals('Discussed timeline:\n<2026-12-20 Sun>'));
+      },
+    );
 
     test('ignores CALENDAR_ID on notes or when value is empty', () {
       const input = '''* 2026-12-15

@@ -6,7 +6,9 @@ class DailyEntryBuilderService {
     String? content,
     DateTime? date,
   }) {
-    final normalizedContent = content != null && content.trim().isNotEmpty ? content : null;
+    final normalizedContent = content != null && content.trim().isNotEmpty
+        ? content
+        : null;
 
     return DailyEntry(
       type: EntryType.note,
@@ -23,7 +25,9 @@ class DailyEntryBuilderService {
     String? content,
     DateTime? date,
   }) {
-    final normalizedContent = content != null && content.trim().isNotEmpty ? content : null;
+    final normalizedContent = content != null && content.trim().isNotEmpty
+        ? content
+        : null;
 
     return DailyEntry(
       type: EntryType.task,

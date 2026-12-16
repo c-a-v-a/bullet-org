@@ -55,10 +55,7 @@ class _AgendaPageState extends State<AgendaPage> {
       listenable: _controller,
       builder: (context, _) {
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Agenda'),
-            centerTitle: true,
-          ),
+          appBar: AppBar(title: const Text('Agenda'), centerTitle: true),
           body: Column(
             children: [
               Padding(
@@ -87,9 +84,7 @@ class _AgendaPageState extends State<AgendaPage> {
                 ),
               ),
               const Divider(height: 1),
-              Expanded(
-                child: _buildScopeView(),
-              ),
+              Expanded(child: _buildScopeView()),
             ],
           ),
         );
@@ -117,9 +112,7 @@ class _AgendaPageState extends State<AgendaPage> {
 
     return ListView(
       padding: const EdgeInsets.all(12),
-      children: [
-        for (final task in tasks) _buildEntryCard(task),
-      ],
+      children: [for (final task in tasks) _buildEntryCard(task)],
     );
   }
 
@@ -147,10 +140,7 @@ class _AgendaPageState extends State<AgendaPage> {
       items.add(_buildEntryCard(task));
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(12),
-      children: items,
-    );
+    return ListView(padding: const EdgeInsets.all(12), children: items);
   }
 
   Widget _buildEntryCard(DailyEntry task) {
@@ -185,9 +175,8 @@ class _AgendaPageState extends State<AgendaPage> {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(width: 8),
           const Expanded(child: Divider()),
