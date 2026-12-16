@@ -1,8 +1,7 @@
-import 'package:bullet_org/controllers/entry_archive_controller.dart';
+import 'package:bullet_org/stores/entry_archive_store.dart';
 import 'package:org_parser/org_parser.dart';
 
 class AgendaService {
-  // Returns tasks scheduled for today
   List<DailyEntry> agendaToday(EntryArchive archive) {
     final now = DateTime.now();
     final startOfToday = _dateOnly(now);
@@ -15,7 +14,6 @@ class AgendaService {
     );
   }
 
-  // Returns the tasks for next seven days (today included)
   List<DailyEntry> agendaWeek(EntryArchive archive) {
     final now = DateTime.now();
     final startOfToday = _dateOnly(now);
@@ -58,7 +56,6 @@ class AgendaService {
     return tasks;
   }
 
-  // Sort the tasks so that The ones without time are first and then chronologicaly
   int _compareScheduledTasks(DailyEntry a, DailyEntry b) {
     final dateA = a.date!;
     final dateB = b.date!;

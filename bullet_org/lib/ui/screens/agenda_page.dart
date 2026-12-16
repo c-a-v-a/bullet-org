@@ -1,19 +1,18 @@
-import 'package:bullet_org/controllers/entry_archive_controller.dart';
-import 'package:bullet_org/services/agenda_service.dart';
+import 'package:bullet_org/controllers/agenda_page_controller.dart';
+import 'package:bullet_org/stores/entry_archive_store.dart';
 import 'package:bullet_org/ui/widgets/daily_entries_card.dart';
 import 'package:material_ui/material_ui.dart';
-
-enum AgendaScope { daily, weekly, monthly }
+import 'package:org_parser/org_parser.dart';
 
 class AgendaPage extends StatefulWidget {
   const AgendaPage({
     super.key,
-    required this.controller,
+    required this.store,
     required this.year,
-    required this.month
+    required this.month,
   });
 
-  final EntryArchiveController controller;
+  final EntryArchiveStore store;
   final String year;
   final String month;
 
@@ -22,8 +21,7 @@ class AgendaPage extends StatefulWidget {
 }
 
 class _AgendaPageState extends State<AgendaPage> {
-  AgendaScope _selectedScope = AgendaScope.daily;
-  final AgendaService _agendaService = AgendaService();
+  late final AgendaPageController _controller;
 
   static const List<String> _weekdays = [
     'Monday',
@@ -36,52 +34,71 @@ class _AgendaPageState extends State<AgendaPage> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _controller = AgendaPageController(
+      store: widget.store,
+      fallbackYear: widget.year,
+      fallbackMonth: widget.month,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Agenda'),
-        centerTitle: true,
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<AgendaScope>(
-                segments: const [
-                  ButtonSegment<AgendaScope>(
-                    value: AgendaScope.daily,
-                    label: Text('Daily'),
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Agenda'),
+            centerTitle: true,
+          ),
+          body: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<AgendaScope>(
+                    segments: const [
+                      ButtonSegment<AgendaScope>(
+                        value: AgendaScope.daily,
+                        label: Text('Daily'),
+                      ),
+                      ButtonSegment<AgendaScope>(
+                        value: AgendaScope.weekly,
+                        label: Text('Weekly'),
+                      ),
+                    ],
+                    selected: <AgendaScope>{_controller.selectedScope},
+                    onSelectionChanged: (Set<AgendaScope> selection) {
+                      _controller.selectScope(selection.first);
+                    },
                   ),
-                  ButtonSegment<AgendaScope>(
-                    value: AgendaScope.weekly,
-                    label: Text('Weekly'),
-                  ),
-                ],
-                selected: <AgendaScope>{_selectedScope},
-                onSelectionChanged: (Set<AgendaScope> selection) {
-                  setState(() {
-                    _selectedScope = selection.first;
-                  });
-                },
+                ),
               ),
-            ),
+              const Divider(height: 1),
+              Expanded(
+                child: _buildScopeView(),
+              ),
+            ],
           ),
-          const Divider(height: 1),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: widget.controller,
-              builder: (context, _) => _buildScopeView(),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
   Widget _buildScopeView() {
-    switch (_selectedScope) {
+    switch (_controller.selectedScope) {
       case AgendaScope.daily:
         return _buildDailyAgenda();
       case AgendaScope.weekly:
@@ -92,45 +109,27 @@ class _AgendaPageState extends State<AgendaPage> {
   }
 
   Widget _buildDailyAgenda() {
-    final tasks = _agendaService.agendaToday(widget.controller.archive);
+    final tasks = _controller.dailyTasks;
 
     if (tasks.isEmpty) {
       return const Center(child: Text('No tasks scheduled for today.'));
     }
 
-    final List<Widget> items = [];
-
-    for (final task in tasks) {
-      items.add(DailyEntriesCard(
-        entry: task,
-        onSave: (updated) async {
-          setState(() {
-            task.title = updated.title;
-            task.state = updated.state;
-            task.date = updated.date;
-            task.content = updated.content;
-          });
-
-          await widget.controller.updateEntry(
-            year: widget.year,
-            month: widget.month,
-            entry: task
-          );
-        },
-      ));
-    }
-
     return ListView(
       padding: const EdgeInsets.all(12),
-      children: items,
+      children: [
+        for (final task in tasks) _buildEntryCard(task),
+      ],
     );
   }
 
   Widget _buildWeeklyAgenda() {
-    final tasks = _agendaService.agendaWeek(widget.controller.archive);
+    final tasks = _controller.weeklyTasks;
 
     if (tasks.isEmpty) {
-      return const Center(child: Text('No tasks scheduled for the next 7 days.'));
+      return const Center(
+        child: Text('No tasks scheduled for the next 7 days.'),
+      );
     }
 
     final List<Widget> items = [];
@@ -145,28 +144,32 @@ class _AgendaPageState extends State<AgendaPage> {
         items.add(_buildDaySeparator(date));
       }
 
-      items.add(DailyEntriesCard(
-        entry: task,
-        onSave: (updated) async {
-          setState(() {
-            task.title = updated.title;
-            task.state = updated.state;
-            task.date = updated.date;
-            task.content = updated.content;
-          });
-
-          await widget.controller.updateEntry(
-            year: widget.year,
-            month: widget.month,
-            entry: task
-          );
-        }
-      ));
+      items.add(_buildEntryCard(task));
     }
 
     return ListView(
       padding: const EdgeInsets.all(12),
       children: items,
+    );
+  }
+
+  Widget _buildEntryCard(DailyEntry task) {
+    return DailyEntriesCard(
+      entry: task,
+      onSave: (updated) async {
+        try {
+          await _controller.saveEntry(task, updated);
+        } catch (_) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                _controller.errorMessage ?? 'Failed to save task changes.',
+              ),
+            ),
+          );
+        }
+      },
     );
   }
 

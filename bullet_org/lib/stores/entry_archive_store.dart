@@ -1,11 +1,10 @@
 import 'dart:io';
+
 import 'package:bullet_org/services/calendar_sync_service.dart';
-import 'package:bullet_org/services/file_sync_service.dart';
 import 'package:bullet_org/services/month_file_service.dart';
-import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 import 'package:org_parser/org_parser.dart';
 import 'package:path/path.dart' as p;
-import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 typedef EntryArchive = Map<String, Map<String, List<Day>>>;
@@ -22,45 +21,49 @@ class _EntrySnapshot {
   final String? calendarId;
 }
 
-class EntryArchiveController extends ChangeNotifier {
-  EntryArchive _data = {};
-
-  EntryArchiveController({
-    required this._fileSyncService,
-    http.Client? googleAuthClient,
+class EntryArchiveStore extends ChangeNotifier {
+  EntryArchiveStore({
     CalendarSyncService? calendarSyncService,
-  })  : _calendarSyncService = calendarSyncService ?? CalendarSyncService(authClient: googleAuthClient);
+    MonthFileService? monthFileService,
+  })  : _calendarSyncService = calendarSyncService ?? CalendarSyncService(),
+        _monthFileService = monthFileService ?? MonthFileService();
 
-  // Services
-  final FileSyncService _fileSyncService;
   final CalendarSyncService _calendarSyncService;
-  final MonthFileService _monthFileService = MonthFileService();
-
-  final Map<int, _EntrySnapshot> _entrySnapshots = {};
+  final MonthFileService _monthFileService;
 
   final RegExp _yearPattern = RegExp(r'^\d{4}$');
-  bool _shouldSync = true;
+  final Map<int, _EntrySnapshot> _entrySnapshots = {};
 
+  EntryArchive _data = {};
   bool _isLoading = false;
   bool _hasLoaded = false;
   Future<void>? _loadingFuture;
   String? _error;
 
+  // --- Read-only archive queries ---
+
   EntryArchive get archive => _data;
+  bool get isLoading => _isLoading;
+  bool get hasLoaded => _hasLoaded;
+  String? get error => _error;
+
   List<String> get years => List.unmodifiable(_data.keys);
-  List<String> monthsForYear(String year) => List.unmodifiable(_data[year]?.keys ?? const []);
-  List<Day> daysForMonth(String year, String month) => List.unmodifiable(_data[year]?[month] ?? const <Day>[]);
 
-  Day? today() {
-    final targetDate = DateTime.now();
-    final year = targetDate.year.toString();
-    final month = _monthFileService.monthNameForNumber(targetDate.month);
-    final weekday = _monthFileService.weekdayNameForNumber(targetDate.weekday);
-    final expectedLabel = '$weekday, ${targetDate.day}';
+  List<String> monthsForYear(String year) {
+    return List.unmodifiable(_data[year]?.keys ?? const []);
+  }
 
-    final days = daysForMonth(year, month);
+  List<Day> daysForMonth(String year, String month) {
+    return List.unmodifiable(_data[year]?[month] ?? const <Day>[]);
+  }
 
-    for (final day in days) {
+  Day? dayForDate(DateTime date) {
+    final year = date.year.toString();
+    final month = _monthFileService.monthNameForNumber(date.month);
+    final weekday = _monthFileService.weekdayNameForNumber(date.weekday);
+    final expectedLabel = '$weekday, ${date.day}';
+
+    for (final day in daysForMonth(year, month)) {
       if (day.label.trim().toLowerCase() == expectedLabel.toLowerCase()) {
         return day;
       }
@@ -69,10 +72,10 @@ class EntryArchiveController extends ChangeNotifier {
     return null;
   }
 
-  bool get isLoading => _isLoading;
-  String? get error => _error;
+  Day? today() => dayForDate(DateTime.now());
 
-  // For updating calendar entries
+  // --- Snapshot & calendar sync helpers ---
+
   void _recordSnapshot(DailyEntry entry) {
     _entrySnapshots[identityHashCode(entry)] = _EntrySnapshot(
       title: entry.title,
@@ -94,14 +97,12 @@ class EntryArchiveController extends ChangeNotifier {
     }
   }
 
-  // Update helper
   bool _datesEqual(DateTime? a, DateTime? b) {
     if (a == null && b == null) return true;
     if (a == null || b == null) return false;
     return a.isAtSameMomentAs(b);
   }
 
-  // Sync tasks to calendar if they have a date field
   Future<void> _syncAllLoadedTasks() async {
     final touchedMonths = <({String year, String month})>{};
 
@@ -132,25 +133,23 @@ class EntryArchiveController extends ChangeNotifier {
     }
   }
 
-  // Load data (the sync with server is called by proxy in the _loadArchive)
-  Future<void> loadData() {
-    if (_hasLoaded) return Future.value();
-    if (_loadingFuture != null) return _loadingFuture!;
+  // --- Loading & persistence ---
 
-    _loadingFuture = _loadArchive();
+  Future<void> loadData({bool forceReload = false}) {
+    if (_hasLoaded && !forceReload) return Future.value();
+    if (_loadingFuture != null && !forceReload) return _loadingFuture!;
 
-    return _loadingFuture!;
+    final future = _loadArchive();
+    _loadingFuture = future;
+    return future;
   }
 
   Future<void> _loadArchive() async {
     _isLoading = true;
     _error = null;
-
     notifyListeners();
 
     try {
-      _shouldSync = await _fileSyncService.syncAll();
-
       final rootDir = await getApplicationDocumentsDirectory();
       final now = DateTime.now();
       final currentYear = now.year.toString();
@@ -180,9 +179,8 @@ class EntryArchiveController extends ChangeNotifier {
       for (final entity in entries) {
         if (entity is Directory) {
           final folderName = p.basename(entity.path);
-
           if (_yearPattern.hasMatch(folderName)) {
-            foundYears.add(p.basename(entity.path));
+            foundYears.add(folderName);
           }
         }
       }
@@ -196,9 +194,9 @@ class EntryArchiveController extends ChangeNotifier {
 
         if (await yearDir.exists()) {
           final yearEntries = await yearDir.list(recursive: false).toList();
-
           for (final entry in yearEntries) {
-            if (entry is File && p.extension(entry.path).toLowerCase() == '.org') {
+            if (entry is File &&
+                p.extension(entry.path).toLowerCase() == '.org') {
               monthSet.add(p.basenameWithoutExtension(entry.path));
             }
           }
@@ -219,6 +217,7 @@ class EntryArchiveController extends ChangeNotifier {
       }
 
       _data = yearMonthData;
+      _hasLoaded = true;
       _rebuildSnapshots();
 
       if (_calendarSyncService.isEnabled) {
@@ -228,14 +227,15 @@ class EntryArchiveController extends ChangeNotifier {
       _error = 'Failed to load: $e';
     } finally {
       _isLoading = false;
-      _hasLoaded = true;
       _loadingFuture = null;
-
       notifyListeners();
     }
   }
 
-  Future<void> saveMonth({ required String year, required String month }) async {
+  Future<void> saveMonth({
+    required String year,
+    required String month,
+  }) async {
     final days = daysForMonth(year, month);
     final serialized = Parser.serialize(year, month, days);
 
@@ -249,25 +249,17 @@ class EntryArchiveController extends ChangeNotifier {
         content: serialized,
       );
 
-      if (_shouldSync) {
-        await _fileSyncService.pushMonth(
-          year: year,
-          month: month,
-        );
-      }
-
       _error = null;
-
       notifyListeners();
     } catch (e) {
       _error = 'Failed to save $month $year: $e';
-
       notifyListeners();
       rethrow;
     }
   }
 
-  // Add new entry and sync it
+  // --- Entry mutations + calendar sync ---
+
   Future<void> addEntryToDay({
     required String year,
     required String month,
@@ -285,14 +277,9 @@ class EntryArchiveController extends ChangeNotifier {
     }
 
     _recordSnapshot(entry);
-
-    await saveMonth(
-      year: year,
-      month: month,
-    );
+    await saveMonth(year: year, month: month);
   }
 
-  // Update entry and sync it
   Future<void> updateEntry({
     required String year,
     required String month,
@@ -312,13 +299,9 @@ class EntryArchiveController extends ChangeNotifier {
     }
 
     _recordSnapshot(entry);
-    await saveMonth(
-      year: year,
-      month: month,
-    );
+    await saveMonth(year: year, month: month);
   }
 
-  // Delete entry and sync
   Future<bool> deleteEntry({
     required String year,
     required String month,
@@ -335,10 +318,7 @@ class EntryArchiveController extends ChangeNotifier {
     }
 
     _entrySnapshots.remove(identityHashCode(entry));
-    await saveMonth(
-      year: year,
-      month: month,
-    );
+    await saveMonth(year: year, month: month);
     return true;
   }
 }

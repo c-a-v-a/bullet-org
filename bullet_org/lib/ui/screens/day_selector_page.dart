@@ -1,4 +1,4 @@
-import 'package:bullet_org/controllers/entry_archive_controller.dart';
+import 'package:bullet_org/stores/entry_archive_store.dart';
 import 'package:bullet_org/ui/screens/daily_entries_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:org_parser/org_parser.dart';
@@ -8,25 +8,25 @@ class DaySelectorPage extends StatelessWidget {
     super.key,
     required this.year,
     required this.month,
-    required this.controller
+    required this.store,
   });
 
   final String year;
   final String month;
-  final EntryArchiveController controller;
+  final EntryArchiveStore store;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("$month $year")),
+      appBar: AppBar(title: Text('$month $year')),
       body: ListenableBuilder(
-        listenable: controller, 
+        listenable: store,
         builder: (context, _) {
-          final List<Day> days = controller.daysForMonth(year, month);
+          final List<Day> days = store.daysForMonth(year, month);
 
           if (days.isEmpty) {
             return Center(
-              child: Text("No days found for $month $year"),
+              child: Text('No days found for $month $year'),
             );
           }
 
@@ -45,7 +45,7 @@ class DaySelectorPage extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (_) => DailyEntriesPage(
                           day: day,
-                          controller: controller,
+                          store: store,
                           year: year,
                           month: month,
                         ),
@@ -56,8 +56,8 @@ class DaySelectorPage extends StatelessWidget {
               );
             },
           );
-        }
-      )
+        },
+      ),
     );
   }
 }

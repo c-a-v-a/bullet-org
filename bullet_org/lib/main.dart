@@ -1,15 +1,14 @@
-import 'package:bullet_org/controllers/entry_archive_controller.dart';
-import 'package:bullet_org/services/file_sync_service.dart';
+import 'package:bullet_org/services/calendar_sync_service.dart';
 import 'package:bullet_org/services/google_auth_service.dart';
 import 'package:bullet_org/services/month_file_service.dart';
-import 'package:bullet_org/services/settings_service.dart';
+import 'package:bullet_org/stores/entry_archive_store.dart';
+import 'package:bullet_org/ui/screens/agenda_page.dart';
+import 'package:bullet_org/ui/screens/daily_entries_page.dart';
 import 'package:bullet_org/ui/screens/settings_page.dart';
+import 'package:bullet_org/ui/screens/year_selector_page.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:org_parser/org_parser.dart';
-import 'ui/screens/agenda_page.dart';
-import 'ui/screens/year_selector_page.dart';
-import 'ui/screens/daily_entries_page.dart';
 
 void main() {
   runApp(const BulletOrgApp());
@@ -41,10 +40,14 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _currentIndex = 0;
-  late final EntryArchiveController _controller;
+  late final EntryArchiveStore _store;
+
   final GoogleAuthService _googleAuth = GoogleAuthService();
+  final MonthFileService _monthFileService = MonthFileService();
+  
   http.Client? _googleAuthClient;
+  
+  int _currentIndex = 0;
   bool _isInitializing = true;
 
   @override
@@ -54,9 +57,6 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Future<void> _initSyncAndLoad() async {
-    final settings = SettingsService();
-    final baseUrl = await settings.getSyncServerUrl() ?? '';
-
     http.Client? authClient;
     try {
       authClient = await _googleAuth.restoreClient();
@@ -77,9 +77,11 @@ class _HomeShellState extends State<HomeShell> {
 
     _googleAuthClient = authClient;
 
-    final syncService = FileSyncService(baseUrl: baseUrl);
-    _controller = EntryArchiveController(fileSyncService: syncService, googleAuthClient: _googleAuthClient);
-    _controller.loadData();
+    _store = EntryArchiveStore(
+      calendarSyncService: CalendarSyncService(authClient: _googleAuthClient),
+      monthFileService: _monthFileService,
+    );
+    await _store.loadData();
 
     if (mounted) {
       setState(() => _isInitializing = false);
@@ -88,7 +90,9 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (!_isInitializing) {
+      _store.dispose();
+    }
     _googleAuthClient?.close();
     _googleAuth.dispose();
     super.dispose();
@@ -105,24 +109,26 @@ class _HomeShellState extends State<HomeShell> {
     }
 
     return ListenableBuilder(
-      listenable: _controller,
+      listenable: _store,
       builder: (context, _) {
-        final Day? currentDay = _controller.today();
+        final Day? currentDay = _store.today();
         final now = DateTime.now();
-        final MonthFileService monthFileService = MonthFileService();
+        final currentYear = now.year.toString();
+        final currentMonth = _monthFileService.monthNameForNumber(now.month);
 
         final List<Widget> tabs = [
           DailyEntriesPage(
+            key: ValueKey(currentDay),
+            store: _store,
             day: currentDay,
-            controller: _controller,
-            year: now.year.toString(),
-            month: monthFileService.monthNameForNumber(now.month),
+            year: currentYear,
+            month: currentMonth,
           ),
-          YearSelectorPage(controller: _controller),
+          YearSelectorPage(store: _store),
           AgendaPage(
-            controller: _controller,
-            year: now.year.toString(),
-            month: monthFileService.monthNameForNumber(now.month),
+            store: _store,
+            year: currentYear,
+            month: currentMonth,
           ),
           const SettingsPage(),
         ];

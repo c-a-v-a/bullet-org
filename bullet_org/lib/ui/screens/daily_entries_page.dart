@@ -1,4 +1,5 @@
-import 'package:bullet_org/controllers/entry_archive_controller.dart';
+import 'package:bullet_org/controllers/daily_entries_page_controller.dart';
+import 'package:bullet_org/stores/entry_archive_store.dart';
 import 'package:bullet_org/ui/dialogs/create_daily_entry_dialog.dart';
 import 'package:bullet_org/ui/widgets/daily_entries_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,13 +9,13 @@ class DailyEntriesPage extends StatefulWidget {
   const DailyEntriesPage({
     super.key,
     required this.day,
-    required this.controller,
+    required this.store,
     required this.year,
     required this.month,
   });
 
   final Day? day;
-  final EntryArchiveController controller;
+  final EntryArchiveStore store;
   final String year;
   final String month;
 
@@ -23,7 +24,35 @@ class DailyEntriesPage extends StatefulWidget {
 }
 
 class _DailyEntriesPageState extends State<DailyEntriesPage> {
+  late final DailyEntriesPageController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = DailyEntriesPageController(
+      store: widget.store,
+      day: widget.day,
+      year: widget.year,
+      month: widget.month,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _showErrorSnackBar(String fallback) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(_controller.errorMessage ?? fallback)),
+    );
+  }
+
   Future<void> _onFabPressed() async {
+    if (!_controller.canAddEntry) return;
+
     final EntryType? chosenType = await showModalBottomSheet<EntryType>(
       context: context,
       builder: (sheetContext) {
@@ -59,82 +88,63 @@ class _DailyEntriesPageState extends State<DailyEntriesPage> {
 
     if (createdEntry == null || !mounted) return;
 
-    final targetDay = widget.day;
-    if (targetDay == null) return;
-
-    await widget.controller.addEntryToDay(
-      year: widget.year,
-      month: widget.month,
-      day: targetDay,
-      entry: createdEntry,
-    );
-
-    if (mounted) {
-      setState(() {});
+    final added = await _controller.addEntry(createdEntry);
+    if (!added) {
+      _showErrorSnackBar('Failed to add entry.');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final String title = widget.day?.label ?? 'Today';
-    final List<DailyEntry> entries = widget.day?.entries ?? const <DailyEntry>[];
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final entries = _controller.entries;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(title),
-          ],
-        ),
-      ),
-      floatingActionButton: widget.day != null
-          ? FloatingActionButton(
-              onPressed: _onFabPressed,
-              tooltip: 'Add entry',
-              child: const Icon(Icons.add),
-            )
-          : null,
-      body: entries.isEmpty
-          ? const Center(
-              child: Text('No entries for this day yet.'),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: entries.length,
-              itemBuilder: (context, index) {
-                final entry = entries[index];
-                return DailyEntriesCard(
-                  entry: entry,
-                  onSave: (updated) async {
-                    setState(() {
-                      entry.title = updated.title;
-                      entry.state = updated.state;
-                      entry.date = updated.date;
-                      entry.content = updated.content;
-                    });
-
-                    await widget.controller.updateEntry(year: widget.year, month: widget.month, entry: entry);
-                  },
-                  onDelete: () async {
-                    final targetDay = widget.day;
-                    
-                    if (targetDay == null) return;
-
-                    await widget.controller.deleteEntry(
-                      year: widget.year,
-                      month: widget.month,
-                      day: targetDay,
-                      entry: entry
-                    );
-
-                    if (mounted) {
-                      setState(() {});
-                    }
-                  },
-                );
-              },
+        return Scaffold(
+          appBar: AppBar(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(_controller.title),
+              ],
             ),
+          ),
+          floatingActionButton: _controller.canAddEntry
+              ? FloatingActionButton(
+                  onPressed: _controller.isMutating ? null : _onFabPressed,
+                  tooltip: 'Add entry',
+                  child: const Icon(Icons.add),
+                )
+              : null,
+          body: entries.isEmpty
+              ? const Center(
+                  child: Text('No entries for this day yet.'),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(12),
+                  itemCount: entries.length,
+                  itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    return DailyEntriesCard(
+                      entry: entry,
+                      onSave: (updated) async {
+                        final saved = await _controller.saveEntry(entry, updated);
+                        if (!saved) {
+                          _showErrorSnackBar('Failed to update entry.');
+                        }
+                      },
+                      onDelete: () async {
+                        final deleted = await _controller.deleteEntry(entry);
+                        if (!deleted) {
+                          _showErrorSnackBar('Failed to delete entry.');
+                        }
+                      },
+                    );
+                  },
+                ),
+        );
+      },
     );
   }
 }
