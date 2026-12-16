@@ -273,7 +273,6 @@ class ServerSyncService extends ChangeNotifier {
       await rootDir.create(recursive: true);
     }
 
-    // Remove stale year directories or month .org files absent from the new archive
     final yearPattern = RegExp(r'^\d{4}$');
     final existingEntities = await rootDir.list(followLinks: false).toList();
     for (final entity in existingEntities) {
@@ -299,7 +298,6 @@ class ServerSyncService extends ChangeNotifier {
       }
     }
 
-    // Write all current archive months to disk
     for (final yearEntry in archive.entries) {
       for (final monthEntry in yearEntry.value.entries) {
         await _writeMonthOrgFile(

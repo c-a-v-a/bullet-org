@@ -58,7 +58,7 @@ class SettingsPageController extends ChangeNotifier {
   String? validateUrl(String? value) {
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) {
-      return null; // Allow empty to clear/disable sync server
+      return null;
     }
 
     if (!SettingsService.isValidWsUrl(trimmed)) {

@@ -45,7 +45,6 @@ class AgendaService {
     );
   }
 
-  /// Returns tasks scheduled within the current calendar month.
   List<DailyEntry> agendaCurrentMonth(EntryArchive archive, {DateTime? now}) {
     final current = now ?? DateTime.now();
     final startOfMonth = DateTime(current.year, current.month, 1);

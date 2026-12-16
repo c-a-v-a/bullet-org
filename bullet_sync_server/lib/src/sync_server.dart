@@ -74,14 +74,12 @@ class BulletSyncServer {
         }
 
         if (mode == InitialSyncMode.push) {
-          // Destructive push: client archive overwrites server archive
           _archive = _cloneArchive(clientArchive);
           _tombstones
             ..clear()
             ..addAll(clientTombstones);
           await storage.saveArchive(_archive);
         } else {
-          // Destructive pull: server archive is authoritative for the pulling client
           await storage.saveArchive(_archive);
         }
 

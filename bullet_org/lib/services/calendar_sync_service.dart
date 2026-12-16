@@ -109,7 +109,6 @@ class CalendarSyncService {
     return cal.Event(summary: title.trim(), start: times.start, end: times.end);
   }
 
-  // Parse time and duration for google calendar
   ({cal.EventDateTime start, cal.EventDateTime end}) _buildEventTimes(
     DateTime date,
   ) {
