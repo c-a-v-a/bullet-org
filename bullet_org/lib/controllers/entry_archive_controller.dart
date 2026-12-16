@@ -1,11 +1,9 @@
 import 'dart:io';
-import 'package:bullet_org/models/daily_entry.dart';
-import 'package:bullet_org/models/day.dart';
 import 'package:bullet_org/services/calendar_sync_service.dart';
 import 'package:bullet_org/services/file_sync_service.dart';
-import 'package:bullet_org/services/month_file_parser_service.dart';
 import 'package:bullet_org/services/month_file_service.dart';
 import 'package:http/http.dart' as http;
+import 'package:org_parser/org_parser.dart';
 import 'package:path/path.dart' as p;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -214,7 +212,7 @@ class EntryArchiveController extends ChangeNotifier {
             yearDir: yearDir,
             monthName: month,
           );
-          monthsMap[month] = MonthFileParserService.deserialize(content);
+          monthsMap[month] = Parser.deserialize(content);
         }
 
         yearMonthData[year] = monthsMap;
@@ -239,7 +237,7 @@ class EntryArchiveController extends ChangeNotifier {
 
   Future<void> saveMonth({ required String year, required String month }) async {
     final days = daysForMonth(year, month);
-    final serialized = MonthFileParserService.serialize(year, month, days);
+    final serialized = Parser.serialize(year, month, days);
 
     try {
       final rootDir = await getApplicationDocumentsDirectory();

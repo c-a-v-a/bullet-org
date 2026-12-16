@@ -1,6 +1,6 @@
-import 'package:bullet_org/models/daily_entry.dart';
 import 'package:bullet_org/ui/dialogs/edit_daily_entry_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:org_parser/org_parser.dart';
 
 class DailyEntriesCard extends StatelessWidget {
   const DailyEntriesCard({

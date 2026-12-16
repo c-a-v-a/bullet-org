@@ -1,7 +1,7 @@
 import 'package:bullet_org/controllers/entry_archive_controller.dart';
-import 'package:bullet_org/models/day.dart';
 import 'package:bullet_org/ui/screens/daily_entries_page.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:org_parser/org_parser.dart';
 
 class DaySelectorPage extends StatelessWidget {
   const DaySelectorPage({

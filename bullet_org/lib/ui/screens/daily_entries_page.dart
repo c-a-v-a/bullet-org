@@ -1,9 +1,8 @@
 import 'package:bullet_org/controllers/entry_archive_controller.dart';
-import 'package:bullet_org/models/daily_entry.dart';
-import 'package:bullet_org/models/day.dart';
 import 'package:bullet_org/ui/dialogs/create_daily_entry_dialog.dart';
 import 'package:bullet_org/ui/widgets/daily_entries_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:org_parser/org_parser.dart';
 
 class DailyEntriesPage extends StatefulWidget {
   const DailyEntriesPage({

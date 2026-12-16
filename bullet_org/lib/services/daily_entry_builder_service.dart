@@ -1,4 +1,4 @@
-import 'package:bullet_org/models/daily_entry.dart';
+import 'package:org_parser/org_parser.dart';
 
 class DailyEntryBuilderService {
   DailyEntry createNote({

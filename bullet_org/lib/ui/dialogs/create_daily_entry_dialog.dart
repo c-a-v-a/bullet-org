@@ -1,6 +1,6 @@
-import 'package:bullet_org/models/daily_entry.dart';
 import 'package:bullet_org/services/daily_entry_builder_service.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:org_parser/org_parser.dart';
 
 class CreateDailyEntryDialog extends StatefulWidget {
   const CreateDailyEntryDialog({

@@ -1,6 +1,4 @@
 import 'package:bullet_org/controllers/entry_archive_controller.dart';
-import 'package:bullet_org/models/day.dart';
-import 'package:bullet_org/services/calendar_sync_service.dart';
 import 'package:bullet_org/services/file_sync_service.dart';
 import 'package:bullet_org/services/google_auth_service.dart';
 import 'package:bullet_org/services/month_file_service.dart';
@@ -8,6 +6,7 @@ import 'package:bullet_org/services/settings_service.dart';
 import 'package:bullet_org/ui/screens/settings_page.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:org_parser/org_parser.dart';
 import 'ui/screens/agenda_page.dart';
 import 'ui/screens/year_selector_page.dart';
 import 'ui/screens/daily_entries_page.dart';

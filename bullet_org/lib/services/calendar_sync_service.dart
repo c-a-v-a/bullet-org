@@ -1,6 +1,6 @@
-import 'package:bullet_org/models/daily_entry.dart';
 import 'package:googleapis/calendar/v3.dart' as cal;
 import 'package:http/http.dart' as http;
+import 'package:org_parser/org_parser.dart';
 
 class CalendarSyncService {
   CalendarSyncService({

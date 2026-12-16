@@ -44,6 +44,8 @@ dependencies:
   googleapis: ^19.0.0
   googleapis_auth: ^2.4.0
   url_launcher: ^6.3.3
+  org_parser:
+    path: ../org_parser
 
 dev_dependencies:
   flutter_test:

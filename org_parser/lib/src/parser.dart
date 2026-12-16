@@ -1,7 +1,7 @@
-import 'package:bullet_org/models/daily_entry.dart';
-import 'package:bullet_org/models/day.dart';
+import 'package:org_parser/src/daily_entry.dart';
+import 'package:org_parser/src/day.dart';
 
-class MonthFileParserService {
+class Parser {
   static final RegExp _dateLinePattern = RegExp(
     r'^\s*<(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2}))?\s+[A-Za-z]{3}>\s*$',
   );
@@ -11,6 +11,10 @@ class MonthFileParserService {
       RegExp(r'^\s*:END:\s*$', caseSensitive: false);
   static final RegExp _calendarIdLinePattern = RegExp(
     r'^\s*:CALENDAR_ID:\s*(.+?)\s*$',
+    caseSensitive: false,
+  );
+  static final RegExp _lastModifiedLinePattern = RegExp(
+    r'^\s*:LAST_MODIFIED:\s*(.+?)\s*$',
     caseSensitive: false,
   );
 
@@ -59,7 +63,6 @@ class MonthFileParserService {
       }
 
       if (currentDay == null) {
-        // Ignore file preamble like #+TITLE: ... before the first * Day
         continue;
       }
 
@@ -90,7 +93,15 @@ class MonthFileParserService {
               }
             }
           }
-          // Ignore property lines (including :CALENDAR_ID: on notes) so they don't leak into content
+
+          final modMatch = _lastModifiedLinePattern.firstMatch(line);
+          if (modMatch != null) {
+            final rawTimestamp = modMatch.group(1)?.trim();
+            if (rawTimestamp != null && rawTimestamp.isNotEmpty) {
+              currentEntry!.lastModified = DateTime.tryParse(rawTimestamp);
+            }
+          }
+
           continue;
         }
 
@@ -106,6 +117,7 @@ class MonthFileParserService {
     }
 
     finalizeDay();
+
     return days;
   }
 
@@ -168,7 +180,12 @@ class MonthFileParserService {
     return DateTime(year, month, day, hour, minute);
   }
 
-  static String serialize(String year, String month, List<Day> days) {
+  static String serialize(
+    String year,
+    String month,
+    List<Day> days, {
+    DateTime Function()? now,
+  }) {
     final preamble = "#+TITLE: $month, $year\n";
     final parts = <String>[];
 
@@ -178,6 +195,9 @@ class MonthFileParserService {
     }
 
     for (final day in days) {
+      for (final entry in day.entries) {
+        entry.lastModified ??= (now ?? DateTime.now)();
+      }
       parts.add(day.toString());
     }
 

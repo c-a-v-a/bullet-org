@@ -1,5 +1,5 @@
 import 'package:bullet_org/controllers/entry_archive_controller.dart';
-import 'package:bullet_org/models/daily_entry.dart';
+import 'package:org_parser/org_parser.dart';
 
 class AgendaService {
   // Returns tasks scheduled for today

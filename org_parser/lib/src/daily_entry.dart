@@ -9,6 +9,7 @@ class DailyEntry {
   String? content;
   DateTime? date;
   String? calendarId;
+  DateTime? lastModified;
 
   DailyEntry({
     required this.type,
@@ -17,10 +18,15 @@ class DailyEntry {
     this.content,
     this.date,
     this.calendarId,
+    this.lastModified,
   });
 
-  @override
-  String toString() {
+  /// Formats [entry] with a guaranteed [lastModified] timestamp (generating
+  /// one if null) so serialization and sync metadata stay in sync.
+  String toOrgString({DateTime Function()? now}) {
+    final effectiveLastModified = lastModified ?? (now ?? DateTime.now)();
+    lastModified = effectiveLastModified;
+
     final header = switch (type) {
       EntryType.note => '** Note: $title',
       EntryType.task =>
@@ -33,14 +39,21 @@ class DailyEntry {
       parts.add(_formatOrgDate(date!));
     }
 
+    final propertyLines = <String>[];
     final trimmedCalendarId = calendarId?.trim();
     if (type == EntryType.task &&
         trimmedCalendarId != null &&
         trimmedCalendarId.isNotEmpty) {
-      parts.add(':PROPERTIES:');
-      parts.add(':CALENDAR_ID: $trimmedCalendarId');
-      parts.add(':END:');
+      propertyLines.add(':CALENDAR_ID: $trimmedCalendarId');
     }
+
+    propertyLines.add(
+      ':LAST_MODIFIED: ${effectiveLastModified.toUtc().toIso8601String()}',
+    );
+
+    parts.add(':PROPERTIES:');
+    parts.addAll(propertyLines);
+    parts.add(':END:');
 
     if (content != null && content!.isNotEmpty) {
       parts.add(content!);
@@ -48,6 +61,9 @@ class DailyEntry {
 
     return "${parts.join('\n')}\n";
   }
+
+  @override
+  String toString() => toOrgString();
 
   // Processing for custom org formatting
   static String _formatOrgDate(DateTime date) {

@@ -1,4 +1,4 @@
-import 'package:bullet_org/models/daily_entry.dart';
+import 'package:org_parser/src/daily_entry.dart';
 
 class Day {
   Day(String label) : _label = label;
@@ -13,7 +13,7 @@ class Day {
 
   @override
   String toString() {
-    final parts = <String>['* $_label \n'];
+    final parts = <String>['* $_label'];
 
     for (final entry in _entries) {
       parts.add(entry.toString());
