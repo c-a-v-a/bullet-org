@@ -1,6 +1,8 @@
 import 'package:bullet_org/services/calendar_sync_service.dart';
 import 'package:bullet_org/services/google_auth_service.dart';
 import 'package:bullet_org/services/month_file_service.dart';
+import 'package:bullet_org/services/server_sync_service.dart';
+import 'package:bullet_org/services/settings_service.dart';
 import 'package:bullet_org/stores/entry_archive_store.dart';
 import 'package:bullet_org/ui/screens/agenda_page.dart';
 import 'package:bullet_org/ui/screens/daily_entries_page.dart';
@@ -41,9 +43,11 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   late final EntryArchiveStore _store;
+  late final ServerSyncService _syncService;
 
   final GoogleAuthService _googleAuth = GoogleAuthService();
   final MonthFileService _monthFileService = MonthFileService();
+  final SettingsService _settingsService = SettingsService();
 
   http.Client? _googleAuthClient;
 
@@ -76,22 +80,81 @@ class _HomeShellState extends State<HomeShell> {
     }
 
     _googleAuthClient = authClient;
+    _syncService = ServerSyncService(monthFileService: _monthFileService);
 
     _store = EntryArchiveStore(
       calendarSyncService: CalendarSyncService(authClient: _googleAuthClient),
       monthFileService: _monthFileService,
+      syncService: _syncService,
     );
     await _store.loadData();
 
     if (mounted) {
       setState(() => _isInitializing = false);
     }
+
+    final serverUrl = await _settingsService.getSyncServerUrl();
+    if (!mounted || serverUrl == null || !SettingsService.isValidWsUrl(serverUrl)) {
+      return;
+    }
+
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+
+    final selectedMode = await _promptInitialSyncMode(serverUrl);
+    if (selectedMode == null || !mounted) return;
+
+    try {
+      await _syncService.connectAndInitialSync(
+        serverUrl: serverUrl,
+        mode: selectedMode,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Sync failed: $e')),
+      );
+    }
+  }
+
+  Future<InitialSyncMode?> _promptInitialSyncMode(String serverUrl) {
+    return showDialog<InitialSyncMode>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Initial Sync'),
+          content: Text(
+            'Connected to $serverUrl.\n\n'
+            'Do you want to pull data from the server to update your local archive, '
+            'or push your local changes to the server?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Skip'),
+            ),
+            OutlinedButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(InitialSyncMode.push),
+              child: const Text('Push Local'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(InitialSyncMode.pull),
+              child: const Text('Pull from Server'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
   void dispose() {
     if (!_isInitializing) {
       _store.dispose();
+      _syncService.dispose();
     }
     _googleAuthClient?.close();
     _googleAuth.dispose();
@@ -122,7 +185,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
           YearSelectorPage(store: _store),
           AgendaPage(store: _store, year: currentYear, month: currentMonth),
-          const SettingsPage(),
+          SettingsPage(settingsService: _settingsService, syncService: _syncService,),
         ];
 
         return Scaffold(

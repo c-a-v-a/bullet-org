@@ -21,6 +21,10 @@ class Parser {
     r'^\s*:LAST_MODIFIED:\s*(.+?)\s*$',
     caseSensitive: false,
   );
+  static final RegExp _uidLinePattern = RegExp(
+    r'^\s*:UID:\s*(.+?)\s*$',
+    caseSensitive: false
+  );
 
   static List<Day> deserialize(String content) {
     final normalized = content.replaceAll('\r\n', '\n');
@@ -104,6 +108,14 @@ class Parser {
             final rawTimestamp = modMatch.group(1)?.trim();
             if (rawTimestamp != null && rawTimestamp.isNotEmpty) {
               currentEntry!.lastModified = DateTime.tryParse(rawTimestamp);
+            }
+          }
+
+          final uidMatch = _uidLinePattern.firstMatch(line);
+          if (uidMatch != null) {
+            final rawUid = uidMatch.group(1)?.trim();
+            if (rawUid != null) {
+              currentEntry!.uid = rawUid;
             }
           }
 

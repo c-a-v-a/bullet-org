@@ -1,11 +1,17 @@
 import 'package:bullet_org/controllers/settings_page_controller.dart';
+import 'package:bullet_org/services/server_sync_service.dart';
 import 'package:bullet_org/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, this.settingsService});
+  const SettingsPage({
+    super.key,
+    this.settingsService,
+    this.syncService,
+  });
 
   final SettingsService? settingsService;
+  final ServerSyncService? syncService;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -21,6 +27,7 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     _controller = SettingsPageController(
       settingsService: widget.settingsService,
+      syncService: widget.syncService,
     );
     _initSettings();
   }
@@ -73,6 +80,25 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  Future<void> _handleSync(InitialSyncMode mode) async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final ok = await _controller.syncNow(mode);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? (mode == InitialSyncMode.pull
+                  ? 'Pulled latest entries from server'
+                  : 'Pushed local entries to server')
+              : (_controller.errorMessage ?? 'Sync failed'),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -93,14 +119,16 @@ class _SettingsPageState extends State<SettingsPage> {
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 12),
+                      _buildConnectionStatusCard(context),
+                      const SizedBox(height: 16),
                       TextFormField(
                         controller: _urlController,
                         validator: _controller.validateUrl,
                         keyboardType: TextInputType.url,
                         autocorrect: false,
                         decoration: InputDecoration(
-                          labelText: 'Sync Server URL',
-                          hintText: 'http://192.168.1.50:8080',
+                          labelText: 'Sync Server URL (ws://)',
+                          hintText: 'ws://192.168.1.50:8080',
                           border: const OutlineInputBorder(),
                           suffixIcon: _controller.hasUrl
                               ? IconButton(
@@ -114,7 +142,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         onChanged: _controller.updateSyncServerUrl,
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
                       FilledButton.icon(
                         onPressed: _controller.isSaving ? null : _handleSave,
                         icon: const Icon(Icons.save),
@@ -122,11 +150,82 @@ class _SettingsPageState extends State<SettingsPage> {
                           _controller.isSaving ? 'Saving...' : 'Save Settings',
                         ),
                       ),
+                      if (widget.syncService != null) ...[
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _controller.canSync
+                                    ? () => _handleSync(InitialSyncMode.pull)
+                                    : null,
+                                icon: const Icon(Icons.cloud_download_outlined),
+                                label: const Text('Pull'),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _controller.canSync
+                                    ? () => _handleSync(InitialSyncMode.push)
+                                    : null,
+                                icon: const Icon(Icons.cloud_upload_outlined),
+                                label: const Text('Push'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (_controller.connectionState ==
+                            SyncConnectionState.connected) ...[
+                          const SizedBox(height: 8),
+                          TextButton.icon(
+                            onPressed: _controller.disconnectSync,
+                            icon: const Icon(Icons.link_off),
+                            label: const Text('Disconnect'),
+                          ),
+                        ],
+                      ],
                     ],
                   ),
                 ),
         );
       },
+    );
+  }
+
+  Widget _buildConnectionStatusCard(BuildContext context) {
+    final state = _controller.connectionState;
+    final (IconData icon, Color color, String label) = switch (state) {
+      SyncConnectionState.connected => (
+          Icons.cloud_done,
+          Colors.green,
+          'Connected',
+        ),
+      SyncConnectionState.connecting => (
+          Icons.sync,
+          Colors.amber,
+          'Connecting...',
+        ),
+      SyncConnectionState.error => (
+          Icons.error_outline,
+          Theme.of(context).colorScheme.error,
+          'Connection Error',
+        ),
+      SyncConnectionState.disconnected => (
+          Icons.cloud_off,
+          Colors.grey,
+          'Disconnected',
+        ),
+    };
+
+    return Card(
+      child: ListTile(
+        leading: Icon(icon, color: color),
+        title: Text('WebSocket Status: $label'),
+        subtitle: _controller.syncLastError != null
+            ? Text(_controller.syncLastError!)
+            : null,
+      ),
     );
   }
 }

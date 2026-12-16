@@ -3,6 +3,7 @@ enum EntryType { note, task }
 enum TodoState { todo, done }
 
 class DailyEntry {
+  String uid;
   EntryType type;
   String title;
   TodoState? state;
@@ -12,6 +13,7 @@ class DailyEntry {
   DateTime? lastModified;
 
   DailyEntry({
+    String? uid,
     required this.type,
     required this.title,
     this.state,
@@ -19,10 +21,14 @@ class DailyEntry {
     this.date,
     this.calendarId,
     this.lastModified,
-  });
+  }) : uid = (uid != null && uid.trim().isNotEmpty) ? uid.trim() : _generateUid();
 
-  /// Formats [entry] with a guaranteed [lastModified] timestamp (generating
-  /// one if null) so serialization and sync metadata stay in sync.
+  static String _generateUid() {
+    final micros = DateTime.now().toUtc().microsecondsSinceEpoch.toRadixString(36);
+    final hash = Object().hashCode.toRadixString(36);
+    return '$micros-$hash';
+  }
+
   String toOrgString({DateTime Function()? now}) {
     final effectiveLastModified = lastModified ?? (now ?? DateTime.now)();
     lastModified = effectiveLastModified;
@@ -39,7 +45,10 @@ class DailyEntry {
       parts.add(_formatOrgDate(date!));
     }
 
-    final propertyLines = <String>[];
+    final propertyLines = <String>[
+      ':UID: $uid',
+    ];
+
     final trimmedCalendarId = calendarId?.trim();
     if (type == EntryType.task &&
         trimmedCalendarId != null &&
@@ -65,7 +74,6 @@ class DailyEntry {
   @override
   String toString() => toOrgString();
 
-  // Processing for custom org formatting
   static String _formatOrgDate(DateTime date) {
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final y = date.year.toString().padLeft(4, '0');

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:bullet_org/services/calendar_sync_service.dart';
 import 'package:bullet_org/services/month_file_service.dart';
+import 'package:bullet_org/services/server_sync_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:org_parser/org_parser.dart';
 import 'package:path/path.dart' as p;
@@ -25,14 +26,19 @@ class EntryArchiveStore extends ChangeNotifier {
   EntryArchiveStore({
     CalendarSyncService? calendarSyncService,
     MonthFileService? monthFileService,
+    ServerSyncService? syncService,
   }) : _calendarSyncService = calendarSyncService ?? CalendarSyncService(),
-       _monthFileService = monthFileService ?? MonthFileService();
+       _monthFileService = monthFileService ?? MonthFileService(),
+       _syncService = (syncService) ?? ServerSyncService() {
+          _syncService.attachStore(this);
+        }
 
   final CalendarSyncService _calendarSyncService;
   final MonthFileService _monthFileService;
+  final ServerSyncService _syncService;
 
   final RegExp _yearPattern = RegExp(r'^\d{4}$');
-  final Map<int, _EntrySnapshot> _entrySnapshots = {};
+  final Map<String, _EntrySnapshot> _entrySnapshots = {};
 
   EntryArchive _data = {};
   bool _isLoading = false;
@@ -77,7 +83,7 @@ class EntryArchiveStore extends ChangeNotifier {
   // --- Snapshot & calendar sync helpers ---
 
   void _recordSnapshot(DailyEntry entry) {
-    _entrySnapshots[identityHashCode(entry)] = _EntrySnapshot(
+    _entrySnapshots[entry.uid] = _EntrySnapshot(
       title: entry.title,
       date: entry.date,
       calendarId: entry.calendarId,
@@ -277,6 +283,13 @@ class EntryArchiveStore extends ChangeNotifier {
 
     _recordSnapshot(entry);
     await saveMonth(year: year, month: month);
+
+    _syncService.notifyEntryUpserted(
+      year: year,
+      month: month,
+      dayLabel: day.label,
+      entry: entry,
+    );
   }
 
   Future<void> updateEntry({
@@ -284,7 +297,7 @@ class EntryArchiveStore extends ChangeNotifier {
     required String month,
     required DailyEntry entry,
   }) async {
-    final snap = _entrySnapshots[identityHashCode(entry)];
+    final snap = _entrySnapshots[entry.uid];
     final titleChanged = snap == null ? true : snap.title != entry.title;
     final dateChanged = snap == null
         ? true
@@ -301,6 +314,16 @@ class EntryArchiveStore extends ChangeNotifier {
 
     _recordSnapshot(entry);
     await saveMonth(year: year, month: month);
+
+    final dayLabel = _findDayLabelForEntry(year: year, month: month, entry: entry);
+    if (dayLabel != null) {
+      _syncService.notifyEntryUpserted(
+        year: year,
+        month: month,
+        dayLabel: dayLabel,
+        entry: entry,
+      );
+    }
   }
 
   Future<bool> deleteEntry({
@@ -318,8 +341,37 @@ class EntryArchiveStore extends ChangeNotifier {
       await _calendarSyncService.deleteTaskEvent(entry);
     }
 
-    _entrySnapshots.remove(identityHashCode(entry));
+    _entrySnapshots.remove(entry.uid);
     await saveMonth(year: year, month: month);
+
+    _syncService.notifyEntryDeleted(
+      year: year,
+      month: month,
+      dayLabel: day.label,
+      entry: entry,
+    );
+
     return true;
+  }
+
+  void replaceArchive(EntryArchive nextArchive) {
+    _data = nextArchive;
+    _rebuildSnapshots();
+    notifyListeners();
+  }
+
+  String? _findDayLabelForEntry({
+    required String year,
+    required String month,
+    required DailyEntry entry,
+  }) {
+    final days = _data[year]?[month];
+    if (days == null) return null;
+    for (final day in days) {
+      if (day.entries.contains(entry)) {
+        return day.label;
+      }
+    }
+    return null;
   }
 }
