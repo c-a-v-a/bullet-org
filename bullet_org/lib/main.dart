@@ -100,6 +100,11 @@ class _HomeShellState extends State<HomeShell> {
       return;
     }
 
+    final reachable = await _syncService.canReachServer(serverUrl);
+    if (!mounted || !reachable) {
+      return;
+    }
+
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
 

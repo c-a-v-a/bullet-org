@@ -233,6 +233,7 @@ class EntryArchiveStore extends ChangeNotifier {
       }
     } catch (e) {
       _error = 'Failed to load: $e';
+      rethrow;
     } finally {
       _isLoading = false;
       _loadingFuture = null;

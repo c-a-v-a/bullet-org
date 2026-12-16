@@ -76,7 +76,6 @@ class AgendaPageController extends ChangeNotifier {
       );
     } catch (e) {
       _errorMessage = 'Failed to update task: $e';
-
       rethrow;
     } finally {
       _isSaving = false;

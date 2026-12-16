@@ -511,6 +511,24 @@ class ServerSyncService extends ChangeNotifier {
     }
   }
 
+  Future<bool> canReachServer(
+    String serverUrl, {
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
+    final uri = _normalizeWebSocketUri(serverUrl);
+    WebSocketChannel? probeChannel;
+    try {
+      probeChannel = _channelFactory(uri);
+      await probeChannel.ready.timeout(timeout);
+      return true;
+    } catch (e) {
+      debugPrint('[SYNC][canReachServer] server unreachable ($uri): $e');
+      return false;
+    } finally {
+      await probeChannel?.sink.close();
+    }
+  }
+
   @override
   void dispose() {
     unawaited(disconnect());
